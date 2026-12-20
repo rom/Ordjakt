@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ordjakt – board view dev page</title>
+<link rel="stylesheet" href="../css/board.css">
+<style>
+  html, body { margin: 0; min-height: 100%; }
+  body { font-family: var(--og-font-ui, system-ui, sans-serif); color: #f3efe6;
+    background: radial-gradient(120% 80% at 50% 0%, #4b3a2c, #241a12 70%, #150f0a); }
+  body.og-dark { background: radial-gradient(120% 80% at 50% 0%, #20304a, #0e1420 70%, #070a10); }
+  header { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: .5em 1em; align-items: center;
+    padding: .6em 1em; background: rgba(0,0,0,.45); backdrop-filter: blur(8px); }
+  header h1 { font-size: 1.1em; margin: 0 1em 0 0; letter-spacing: .04em; }
+  header label { font-size: .9em; display: flex; gap: .4em; align-items: center; }
+  header select, header button { font: inherit; padding: .3em .6em; border-radius: .5em; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: inherit; }
+  header button[aria-pressed=true] { background: var(--og-accent); color: var(--og-on-accent); }
+  main { display: grid; gap: 1.2em; padding: 1.2em; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  section { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 1em; padding: .8em; display: flex; flex-direction: column; gap: .6em; min-width: 0; }
+  section h2 { font-size: .95em; margin: 0; opacity: .85; display: flex; gap: .6em; align-items: center; flex-wrap: wrap; }
+  section h2 button { font: inherit; font-size: .85em; padding: .2em .6em; border-radius: .5em; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: inherit; cursor: pointer; }
+  .view { position: relative; width: 100%; }
+  #scrabble { grid-row: span 3; }
+  #scrabble .view { height: min(78vh, 1100px); }
+  #wordle .view { height: 340px; }
+  #boggle .view { height: 300px; }
+  #search .view { height: 380px; }
+  #cross .view { height: 360px; }
+  .log { font: 12px/1.3 ui-monospace, monospace; opacity: .7; min-height: 1.3em; }
+  body.solo main { grid-template-columns: 1fr; }
+  body.solo section { display: none; }
+  body.solo section.solo { display: flex; grid-row: auto; }
+  body.solo section.solo .view { height: calc(100vh - 9em) !important; }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; padding: .6em; }
+    #scrabble { grid-row: auto; }
+    #scrabble .view { height: min(100vw, 70vh); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ordjakt · board view</h1>
+  <label>Theme <select id="theme"></select></label>
+  <button id="m2d" aria-pressed="true">2D</button>
+  <button id="m3d" aria-pressed="false">3D</button>
+  <button id="reset">Reset camera</button>
+</header>
+<main>
+  <section id="scrabble"><h2>Crossplay (Scrabble / Wordfeud / Alfapet) <button id="drop">Drop tiles</button><button id="shuffle">Shuffle rack</button><button id="glowb">Glow word</button></h2>
+    <div class="view"></div><div class="rack"></div><div class="log"></div></section>
+  <section id="wordle"><h2>Wordle <button id="flip">Flip row</button><button id="shake">Shake</button></h2><div class="view"></div></section>
+  <section id="boggle"><h2>Boggle <button id="roll">Roll</button></h2><div class="view"></div><div class="log"></div></section>
+  <section id="search"><h2>Word search</h2><div class="view"></div><div class="log"></div></section>
+  <section id="cross"><h2>Crossword</h2><div class="view"></div></section>
+</main>
+<script type="module" src="board.js"></script>
+</body>
+</html>

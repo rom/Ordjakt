@@ -1,0 +1,88 @@
+# SELinux policy module for the Ordjakt server.
+# Build & install: deploy/selinux/build.sh   (needs selinux-policy-devel)
+#
+# The server runs in ordjakt_t. It may bind its own ports, read its
+# configuration and certificates, and write only /var/lib/ordjakt (the
+# top 10 lists). It cannot execute anything, connect out, or read other
+# services' files.
+policy_module(ordjakt, 1.0.0)
+
+########################################
+# Declarations
+########################################
+
+type ordjakt_t;
+type ordjakt_exec_t;
+init_daemon_domain(ordjakt_t, ordjakt_exec_t)
+
+type ordjakt_etc_t;
+files_config_file(ordjakt_etc_t)
+
+type ordjakt_cert_t;
+files_type(ordjakt_cert_t)
+
+type ordjakt_var_lib_t;
+files_type(ordjakt_var_lib_t)
+
+# public port(s):  semanage port -a -t ordjakt_port_t -p tcp 8080
+type ordjakt_port_t;
+corenet_port(ordjakt_port_t)
+
+type ordjakt_unit_file_t;
+systemd_unit_file(ordjakt_unit_file_t)
+
+########################################
+# Policy
+########################################
+
+allow ordjakt_t self:process { signal_perms getsched setcap getcap };
+# setuid/setgid: only used when started as root without systemd (the server
+# then switches to the "ordjakt" user itself); net_bind_service for 80/443.
+allow ordjakt_t self:capability { net_bind_service setpcap setuid setgid };
+dontaudit ordjakt_t self:capability { dac_override dac_read_search sys_admin sys_resource };
+allow ordjakt_t self:fifo_file rw_fifo_file_perms;
+allow ordjakt_t self:unix_dgram_socket create_socket_perms;
+
+allow ordjakt_t self:tcp_socket create_stream_socket_perms;
+corenet_tcp_bind_generic_node(ordjakt_t)
+allow ordjakt_t ordjakt_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(ordjakt_t)
+corenet_tcp_bind_http_cache_port(ordjakt_t)
+corenet_sendrecv_all_client_packets(ordjakt_t)
+
+read_files_pattern(ordjakt_t, ordjakt_etc_t, ordjakt_etc_t)
+list_dirs_pattern(ordjakt_t, ordjakt_etc_t, ordjakt_etc_t)
+read_files_pattern(ordjakt_t, ordjakt_cert_t, ordjakt_cert_t)
+read_lnk_files_pattern(ordjakt_t, ordjakt_cert_t, ordjakt_cert_t)
+list_dirs_pattern(ordjakt_t, ordjakt_cert_t, ordjakt_cert_t)
+manage_files_pattern(ordjakt_t, ordjakt_var_lib_t, ordjakt_var_lib_t)
+manage_dirs_pattern(ordjakt_t, ordjakt_var_lib_t, ordjakt_var_lib_t)
+files_var_lib_filetrans(ordjakt_t, ordjakt_var_lib_t, { dir file })
+
+kernel_read_system_state(ordjakt_t)
+kernel_read_kernel_sysctls(ordjakt_t)
+dev_read_urand(ordjakt_t)
+dev_read_rand(ordjakt_t)
+dev_rw_null(ordjakt_t)
+files_read_etc_files(ordjakt_t)
+miscfiles_read_localization(ordjakt_t)
+sysnet_read_config(ordjakt_t)
+logging_send_syslog_msg(ordjakt_t)
+fs_getattr_all_fs(ordjakt_t)
+auth_read_passwd(ordjakt_t)
+
+optional_policy(`
+	miscfiles_read_generic_certs(ordjakt_t)
+')
+
+# Let's Encrypt live/archive directories, when the certificate is used in place
+optional_policy(`
+	gen_require(`
+		type cert_t;
+	')
+	read_files_pattern(ordjakt_t, cert_t, cert_t)
+	read_lnk_files_pattern(ordjakt_t, cert_t, cert_t)
+')
+
+# explicitly never: executing files, writing the configuration
+neverallow ordjakt_t ordjakt_etc_t:file { write append };

@@ -1,0 +1,11 @@
+{
+  "name": "Ordjakt",
+  "short_name": "Ordjakt",
+  "description": "Word games in four languages with a 40-level campaign.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#1b1410",
+  "theme_color": "#1b1410",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

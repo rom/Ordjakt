@@ -1,0 +1,7 @@
+/usr/local/bin/ordjakt                    --  gen_context(system_u:object_r:ordjakt_exec_t,s0)
+/etc/ordjakt(/.*)?                            gen_context(system_u:object_r:ordjakt_etc_t,s0)
+/etc/ordjakt/tls(/.*)?                        gen_context(system_u:object_r:ordjakt_cert_t,s0)
+/var/lib/ordjakt(/.*)?                        gen_context(system_u:object_r:ordjakt_var_lib_t,s0)
+/var/lib/private/ordjakt(/.*)?                gen_context(system_u:object_r:ordjakt_var_lib_t,s0)
+/usr/lib/systemd/system/ordjakt.*         --  gen_context(system_u:object_r:ordjakt_unit_file_t,s0)
+/etc/systemd/system/ordjakt.*             --  gen_context(system_u:object_r:ordjakt_unit_file_t,s0)

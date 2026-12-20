@@ -1,0 +1,62 @@
+{
+  "id": "ordjakt",
+  "title": "Ordjakt",
+  "tagline": "Hunt words in four languages",
+  "description": "Seven word games in one: a Scrabble-style crossword board game (classic, feud, alfa, random, super and mini boards), word guessing, letter dice, the longest word, hangman, word search and crosswords. Play in English, Swedish, German or Italian against twelve rivals in a 40-level campaign through the morning paper, a café, a jazz club, the beach, the jungle, a train and more, with a boss every ten levels and the megaboss Babel at level 40. 2D and 3D boards, six difficulties from Super Easy to Insane, XP, stamina and strength, a demo mode and built-in help.",
+  "genre": "Word game",
+  "released": "2026-12-20",
+  "color": "#f2b544",
+  "cover": "ordjakt.jpg",
+  "players": "1",
+  "tags": ["word games", "crossword board", "word guess", "letter grid", "7 games", "4 languages", "40 levels", "bosses", "2D / 3D", "6 difficulties"],
+  "command": "ordjakt",
+  "args": ["-listen", "{address}", "-port", "{port}", "-data-dir", "{data}", "-trusted-proxies", "127.0.0.1/32,::1/128"],
+  "healthPath": "/healthz",
+  "highScores": {
+    "paths": ["/api/scores?difficulty=all"],
+    "list": "entries",
+    "name": "name",
+    "score": "score",
+    "date": "date",
+    "detail": "difficulty",
+    "submitPath": "/api/scores"
+  },
+  "controls": [
+    { "keys": "Mouse / touch", "action": "Drag tiles, select letters" },
+    { "keys": "Letters", "action": "Type words" },
+    { "keys": "Enter", "action": "Play the word" },
+    { "keys": "Backspace", "action": "Take back / erase" },
+    { "keys": "Space", "action": "Shuffle tiles" },
+    { "keys": "F4", "action": "Hint" },
+    { "keys": "F6", "action": "Toggle 2D / 3D" },
+    { "keys": "Esc", "action": "Pause menu" }
+  ],
+  "keys": {
+    "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight",
+    "a": "Enter", "b": "Backspace", "x": "Space", "y": "F4", "start": "Escape", "select": "F6"
+  },
+  "source": {
+    "repo": "https://github.com/rom/Ordjakt",
+    "build": "make build",
+    "install": ["bin/ordjakt:ordjakt"]
+  },
+  "translations": {
+    "sv": {
+      "tagline": "Ordjakt på fyra språk",
+      "description": "Sju ordspel i ett: ett korsordsbrädspel i Scrabble-stil (klassiskt, feud, alfa, slumpat, super och mini), ordgissning, bokstavstärningar, längsta ordet, hänga gubbe, ordletning och korsord. Spela på engelska, svenska, tyska eller italienska mot tolv rivaler i en kampanj på 40 nivåer genom morgontidningen, ett kafé, en jazzklubb, stranden, djungeln, ett tåg och mer, med en boss var tionde nivå och megabossen Babel på nivå 40. 2D- och 3D-bräden, sex svårighetsgrader från Superlätt till Galen, XP, uthållighet och styrka, demoläge och inbyggd hjälp.",
+      "genre": "Ordspel",
+      "players": "1",
+      "tags": ["ordspel", "korsordsbräde", "ordgissning", "bokstavsgryta", "7 spel", "4 språk", "40 nivåer", "bossar", "2D / 3D", "6 svårighetsgrader"],
+      "controls": [
+        { "keys": "Mus / pek", "action": "Dra brickor, välj bokstäver" },
+        { "keys": "Bokstäver", "action": "Skriv ord" },
+        { "keys": "Enter", "action": "Lägg ordet" },
+        { "keys": "Backsteg", "action": "Ta tillbaka / sudda" },
+        { "keys": "Mellanslag", "action": "Blanda brickorna" },
+        { "keys": "F4", "action": "Tips" },
+        { "keys": "F6", "action": "Växla 2D / 3D" },
+        { "keys": "Esc", "action": "Pausmeny" }
+      ]
+    }
+  }
+}
