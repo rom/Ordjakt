@@ -1,6 +1,7 @@
-
-// relatives (misère, fading, wild, 4×4, connect four, gomoku, qubic,
-// ultimate) with a 40-level campaign.
+// Command ordjakt serves the Ordjakt web game: a collection of word games
+// (a crossword board game in the Scrabble family, word guessing, letter
+// dice, longest word, hangman, word search and crosswords) in English,
+// Swedish, German and Italian, with a 40-level campaign.
 //
 //	ordjakt [-config FILE] [-listen ADDR] [-port N] [-data-dir DIR] [options]
 //

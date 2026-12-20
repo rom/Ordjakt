@@ -31,7 +31,7 @@
   body.solo main { grid-template-columns: 1fr; }
   body.solo section { display: none; }
   body.solo section.solo { display: flex; grid-row: auto; }
-  body.solo section.solo .view { height: calc(100vh - 9em); }
+  body.solo section.solo .view { height: calc(100vh - 9em) !important; }
   @media (max-width: 900px) {
     main { grid-template-columns: 1fr; padding: .6em; }
     #scrabble { grid-row: auto; }

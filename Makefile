@@ -8,7 +8,7 @@ LDFLAGS := -s -w -X main.version=$(VERSION)
 # exists in cgo-free binaries. The result is a fully static executable.
 export CGO_ENABLED=0
 
-.PHONY: all build test test-go test-js vet run demo certs install uninstall dist screenshots clean
+.PHONY: all build test test-go test-js vet run demo certs install uninstall dist screenshots clean words i18n
 
 all: build
 
@@ -63,6 +63,15 @@ dist:
 	  GOOS=$$os GOARCH=$$arch go build $(GOFLAGS) -ldflags '$(LDFLAGS)' -o dist/ordjakt-$$os-$$arch$$ext ./cmd/ordjakt || exit 1; \
 	done
 	cd dist && sha256sum ordjakt-* > SHA256SUMS
+
+# rebuild web/words/<lang>.txt (needs: pip install wordfreq; hunspell with
+# the en_US, sv_SE, de_DE and it_IT dictionaries)
+words:
+	python3 tools/build_wordlists.py
+
+# web/i18n/<lang>.json from tools/i18n/<lang>.py
+i18n:
+	python3 tools/gen_i18n.py
 
 clean:
 	go clean

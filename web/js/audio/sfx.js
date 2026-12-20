@@ -7,7 +7,7 @@
 // SFX_NAMES lists every effect; Audio.sfx(name, opts) plays one.
 
 import {
-  osc, gain, filter, noiseSrc, perc, adsr,
+  osc, gain, filter, noiseSrc, perc, adsr, nyq,
   INSTRUMENTS as I, DRUMS as D,
 } from './instruments.js';
 
@@ -15,7 +15,7 @@ function blip(ctx, out, t, type, f0, f1, glide, peak, decay, attack = 0.002) {
   const g = gain(ctx, 0);
   const stop = perc(g.gain, t, peak, attack, decay);
   const o = osc(ctx, type, f0, t, stop);
-  if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + glide);
+  if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(nyq(ctx, f1), t + glide);
   o.connect(g).connect(out);
   return stop - t;
 }
@@ -24,7 +24,7 @@ function hiss(ctx, out, t, R, { type = 'bandpass', f = 2000, f1, q = 1, peak = 0
   const g = gain(ctx, 0);
   const stop = perc(g.gain, t, peak, attack, decay);
   const fl = filter(ctx, type, f, q, t);
-  if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + glide);
+  if (f1) fl.frequency.exponentialRampToValueAtTime(nyq(ctx, f1), t + glide);
   noiseSrc(ctx, R, t, stop, rate).connect(fl).connect(g).connect(out);
   return stop - t;
 }
@@ -38,8 +38,8 @@ function swell(ctx, out, t, R, { f0, f1, f2, q = 1, peak, a, h = 0, r, type = 'b
   g.gain.linearRampToValueAtTime(0, t + a + h + r);
   const end = t + a + h + r + 0.02;
   const fl = filter(ctx, type, f0, q, t);
-  fl.frequency.exponentialRampToValueAtTime(f1, t + a);
-  if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + a + h + r);
+  fl.frequency.exponentialRampToValueAtTime(nyq(ctx, f1), t + a);
+  if (f2) fl.frequency.exponentialRampToValueAtTime(nyq(ctx, f2), t + a + h + r);
   noiseSrc(ctx, R, t, end).connect(fl).connect(g).connect(out);
   return end - t;
 }
@@ -126,7 +126,7 @@ export const SFX = {
     for (let i = 0; i < 14; i++) I.glock(ctx, out, t + 0.5 + i * 0.07 + o.rnd() * 0.03, 96 + Math.floor(o.rnd() * 10), 0.2, 0.25);
     return 3;
   },
-  score_tick: (ctx, out, t, o) => blip(ctx, out, t, 'square', 1500 * o.ps * Math.pow(2, Math.min(24, o.i || 0) / 24), 0, 0, 0.04, 0.03),
+  score_tick: (ctx, out, t, o) => blip(ctx, out, t, 'square', 1500 * o.ps * Math.pow(2, Math.min(24, o.i || 0) / 24), 0, 0, 0.09, 0.03),
   flip: (ctx, out, t, o, R) => {
     swell(ctx, out, t, R, { f0: 700 * o.ps, f1: 3200 * o.ps, f2: 1500, q: 1.2, peak: 0.18, a: 0.07, r: 0.08 });
     blip(ctx, out, t + 0.14, 'triangle', 600 * o.ps, 500 * o.ps, 0.03, 0.15, 0.04);

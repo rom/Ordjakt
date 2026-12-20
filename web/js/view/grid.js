@@ -583,9 +583,9 @@ function createGrid2D(view) {
       case 'glow': {
         const col = o.color || view.theme.state.found;
         cells.forEach(([r, c], i) => jobs.push(run(target(r, c), [
-          { transform: 'none', filter: 'brightness(1)', boxShadow: `0 0 0 0 ${col}00` },
+          { transform: 'none', filter: 'brightness(1)', boxShadow: `0 0 0 0 transparent` },
           { offset: 0.35, transform: 'translateY(-8%) scale(1.08)', filter: 'brightness(1.3) saturate(1.2)', boxShadow: `0 0 ${m.cell * 0.18}px ${m.cell * 0.12}px ${col}` },
-          { transform: 'none', filter: 'brightness(1)', boxShadow: `0 0 0 0 ${col}00` },
+          { transform: 'none', filter: 'brightness(1)', boxShadow: `0 0 0 0 transparent` },
         ], { duration: dur(700), delay: i * stag(60), easing: 'ease-in-out' })));
         if (cells.length) jobs.push(sweep(cells, col, sp));
         break;

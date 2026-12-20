@@ -108,7 +108,7 @@ const INST = {
   harp: { r: [48, 88], g: 0.6, rev: 0.35 },
   pizz: { r: [48, 76], g: 0.7, rev: 0.25 },
   synthbass: { r: [28, 50], g: 0.7, rev: 0.05 },
-  chipbass: { r: [33, 57], g: 0.8, rev: 0.05 },
+  chipbass: { r: [33, 64], g: 0.8, rev: 0.05 },
   marimba: { r: [57, 86], g: 0.75, rev: 0.22 },
   kalimba: { r: [62, 88], g: 0.6, rev: 0.3 },
   vibes: { r: [60, 86], g: 0.6, rev: 0.32 },
@@ -456,7 +456,7 @@ export const STYLES = {
     meter: 4, bpm: [74, 74], modes: ['major'], prog: P.film, cells: 'slow', swing: [0],
     keys: [62], lead: ['piano'], lead2: ['strings'], comp: { inst: 'harp', pat: 'pick' },
     bass: { inst: 'strings', pat: 'pedal', range: [36, 50] }, counter: { inst: 'celesta', pat: 'sparkle' },
-    pad: { inst: 'strings', pat: 'pad' }, drums: 'film', rev: 1.3, timp: '8...............',
+    pad: { inst: 'strings', pat: 'pad' }, drums: 'film', rev: 1.3, timp: '8...............', level: 1.6,
   },
 };
 
@@ -723,7 +723,7 @@ function composeSong(spec) {
   const channels = {};
   const defChan = (name, inst) => {
     const info = INST[inst] || INST.piano;
-    channels[name] = { inst, gain: +(info.g * ROLE_GAIN[name]).toFixed(3), pan: ROLE_PAN[name], rev: +(info.rev * (S.rev ?? 1)).toFixed(3) };
+    channels[name] = { inst, gain: +Math.min(1, info.g * ROLE_GAIN[name] * (S.level ?? 1)).toFixed(3), pan: ROLE_PAN[name], rev: +(info.rev * (S.rev ?? 1)).toFixed(3) };
   };
   const leadInst = pickK(S.lead, k);
   const lead2Inst = pickK(S.lead2, k);
@@ -942,7 +942,7 @@ function jingle(id) {
     B.add(8.5, 1, 'timp', key - 24 + 12, 1);
     B.add(1, 1, 'drums', 'crash', 0.6);
     B.add(8.5, 1, 'drums', 'crash', 0.9);
-    for (let i = 0; i < 8; i++) B.add(7 + i * 0.25, 0.3, 'lead2', key + 24 + [0, 4, 7, 12, 16, 19, 24, 28][i], 0.4);
+    for (let i = 0; i < 8; i++) B.add(7 + i * 0.25, 0.3, 'lead2', key + 12 + [0, 4, 7, 12, 16, 19, 24, 28][i], 0.4);
     return { id, style: 'jingle', bpm: 120, meter: 4, key, mode: 'major', loop: false, loopStart: 0, length: 12, sections: [{ name: 'fanfare', start: 0, bars: 3 }], channels, events: B.events.sort((a, b) => a.b - b.b) };
   }
   // defeat

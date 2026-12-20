@@ -303,7 +303,7 @@
     radial-gradient(60% 20% at var(--grain, 40%) 60%, rgba(120,70,30,.18), transparent),
     linear-gradient(165deg, color-mix(in srgb, var(--tf) 80%, #fff) 0%, var(--tf) 38%, var(--tf2) 100%);
 }
-.th-wood.k-board .ogc {
+.th-wood.k-board .ogc:not([class*=" p-"]) {
   background:
     repeating-linear-gradient(93deg, rgba(60,30,8,.1) 0 1px, transparent 1px 6px, rgba(255,255,255,.05) 6px 7px, transparent 7px 13px),
     linear-gradient(180deg, var(--og-cell), var(--og-cell2));

@@ -66,8 +66,8 @@ export function eye(p, side, cx, cy, o = {}) {
     const base = [[0.62, -0.78], [0.84, -0.55], [0.97, -0.25]];
     lashes = base.map(([ux, uy], i) => {
       const x = cx + out * rx * ux, y = cy + ry * uy;
-      const ex = x + out * (5 + i * 1.5) * L, ey = y - (6 - i * 1.6) * L;
-      return `<path d="M${f1(x)} ${f1(y)}Q${f1(x + out * 3 * L)} ${f1(y - 2 * L)} ${f1(ex)} ${f1(ey)}" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
+      const ex = x + out * (3.5 + i * 1.6) * L, ey = y - (4.6 - i * 1.5) * L;
+      return `<path d="M${f1(x)} ${f1(y)}Q${f1(x + out * 2 * L)} ${f1(y - 1.6 * L)} ${f1(ex)} ${f1(ey)}" stroke="${ink}" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
     }).join('');
   }
   const top = cy - ry - 2;
@@ -224,4 +224,11 @@ export function stitches(d, color = '#fff', op = 0.5, w = 1.2) {
 }
 export function button(x, y, r, fill, ink) {
   return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${ink}" stroke-width="1.2"/><circle cx="${f1(x - r * 0.3)}" cy="${f1(y - r * 0.3)}" r="${f1(r * 0.35)}" fill="#fff" opacity=".45"/><circle cx="${f1(x - r * 0.25)}" cy="${y}" r=".8" fill="${ink}"/><circle cx="${f1(x + r * 0.25)}" cy="${y}" r=".8" fill="${ink}"/></g>`;
+}
+
+// Several shapes drawn as one silhouette: an outline underlay (stroke
+// 2*sw) followed by the fills, so internal joints show no outline.
+export function merged(ds, fill, ink, sw = 2.2, extra = '') {
+  const list = Array.isArray(ds) ? ds : [ds];
+  return `<g>${list.map((d) => `<path d="${d}" fill="${ink}" stroke="${ink}" stroke-width="${sw * 2}" stroke-linejoin="round"/>`).join('')}${list.map((d) => `<path d="${d}" fill="${fill}"${extra}/>`).join('')}</g>`;
 }

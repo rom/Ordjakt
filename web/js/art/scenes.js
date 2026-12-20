@@ -164,9 +164,9 @@ export function createScene(id, { animate = true, quality = 'high' } = {}) {
       el.remove();
     },
     /** internal: used by tick functions */
-    flash(ms = 180) {
+    flash(ms = 180, op = 0.6) {
       const fl = el.querySelector('.sc-flash');
-      fl.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: ms, easing: 'ease-out' });
+      if (fl.animate) fl.animate([{ opacity: op }, { opacity: 0 }], { duration: ms, easing: 'ease-out' });
     },
     query(sel) { return svg.querySelector(sel); },
   };

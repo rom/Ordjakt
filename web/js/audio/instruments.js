@@ -35,10 +35,22 @@ export function makeResources(ctx) {
 
 // ---------------------------------------------------------------- helpers
 
+// Fallback resources when a caller passes none (e.g. one-off sfx voices).
+const fallback = new WeakMap();
+function res(ctx, R) {
+  if (R) return R;
+  let r = fallback.get(ctx);
+  if (!r) { r = makeResources(ctx); fallback.set(ctx, r); }
+  return r;
+}
+
+/** Clamp a frequency below the Nyquist limit of the context. */
+export const nyq = (ctx, f) => Math.min(f, ctx.sampleRate * 0.45);
+
 function osc(ctx, type, freq, t, stopAt) {
   const o = ctx.createOscillator();
   if (typeof type === 'string') o.type = type; else o.setPeriodicWave(type);
-  o.frequency.setValueAtTime(freq, t);
+  o.frequency.setValueAtTime(nyq(ctx, freq), t);
   o.start(t);
   o.stop(stopAt);
   return o;
@@ -53,12 +65,13 @@ function gain(ctx, v = 0) {
 function filter(ctx, type, freq, q = 0.7, t = 0) {
   const f = ctx.createBiquadFilter();
   f.type = type;
-  f.frequency.setValueAtTime(freq, t);
+  f.frequency.setValueAtTime(nyq(ctx, freq), t);
   f.Q.setValueAtTime(q, t);
   return f;
 }
 
 function noiseSrc(ctx, R, t, stopAt, rate = 1) {
+  R = res(ctx, R);
   const s = ctx.createBufferSource();
   s.buffer = R.noise;
   s.loop = true;
@@ -91,15 +104,18 @@ function adsr(p, t, dur, peak, a, d, s, r) {
   return off + r * 1.3 + 0.02;
 }
 
+/** Delayed vibrato LFO; `target` may be one AudioParam or an array of them. */
 function vibrato(ctx, target, t, stopAt, rate, depthHz, delay = 0.2) {
   const l = osc(ctx, 'sine', rate, t, stopAt);
   const g = gain(ctx, 0);
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(depthHz, t + delay + 0.25);
-  l.connect(g).connect(target);
+  l.connect(g);
+  for (const p of [].concat(target)) g.connect(p);
 }
 
 function wave(ctx, R, key, real, imag) {
+  R = res(ctx, R);
   let w = R.waves.get(key);
   if (!w) {
     w = ctx.createPeriodicWave(new Float32Array(real), new Float32Array(imag), { disableNormalization: false });
@@ -130,6 +146,7 @@ function harmonicWave(ctx, R, key, amps) {
  * reached with a playbackRate correction.
  */
 function pluckBuffer(ctx, R, kind, midi, opts) {
+  R = res(ctx, R);
   const key = kind + ':' + midi;
   let e = R.plucks.get(key);
   if (e) { R.plucks.delete(key); R.plucks.set(key, e); return e; }
@@ -221,7 +238,8 @@ function epiano(ctx, out, t, midi, dur, vel, R) {
   g.gain.linearRampToValueAtTime(vel * 0.55, t + 0.004);
   g.gain.setTargetAtTime(vel * 0.25, t + 0.004, decay * 0.3);
   const off = t + dur;
-  g.gain.setValueAtTime(vel * 0.25 * Math.exp(-dur / (decay * 0.3)) + 0.0, off);
+  if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(off);
+  else g.gain.setValueAtTime(vel * 0.25, off);
   g.gain.setTargetAtTime(0, off, 0.08);
   c.connect(g).connect(out);
   c.stop(off + 0.6); m.stop(off + 0.6);
@@ -234,7 +252,7 @@ function piano(ctx, out, t, midi, dur, vel, R) {
   const sustain = Math.max(0.6, 3.2 - (midi - 36) * 0.05);
   const end = t + Math.min(dur + 0.35, sustain * 1.4) + 0.1;
   const lp = filter(ctx, 'lowpass', f * (3 + vel * 5), 0.6, t);
-  lp.frequency.setTargetAtTime(f * 1.6 + 300, t, sustain * 0.35);
+  lp.frequency.setTargetAtTime(nyq(ctx, f * 1.6 + 300), t, sustain * 0.35);
   const g = gain(ctx, 0);
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(vel * 0.5, t + 0.003);
@@ -424,12 +442,14 @@ function strings(ctx, out, t, midi, dur, vel, R, o = {}) {
   const g = gain(ctx, 0);
   const stop = adsr(g.gain, t, dur, vel * 0.16, a, 0.4, 0.85, o.release ?? 0.55);
   const lp = filter(ctx, 'lowpass', Math.min(9000, 900 + f * 2 + vel * 1600), 0.4, t);
+  const freqs = [];
   for (const det of [-9, 0, 8]) {
     const s = osc(ctx, 'sawtooth', f, t, stop);
     s.detune.value = det;
-    vibrato(ctx, s.frequency, t, stop, 5 + det * 0.03, f * 0.004, 0.25);
+    freqs.push(s.frequency);
     s.connect(lp);
   }
+  vibrato(ctx, freqs, t, stop, 5.1, f * 0.004, 0.25);
   lp.connect(g).connect(out);
 }
 
@@ -497,20 +517,22 @@ function lead(ctx, out, t, midi, dur, vel, R) {
   const g = gain(ctx, 0);
   const stop = adsr(g.gain, t, dur, vel * 0.16, 0.01, 0.2, 0.7, 0.1);
   const lp = filter(ctx, 'lowpass', f * 10, 2, t);
-  lp.frequency.setTargetAtTime(f * 3.5, t, 0.12);
+  lp.frequency.setTargetAtTime(nyq(ctx, f * 3.5), t, 0.12);
+  const freqs = [];
   for (const [ty, det] of [['sawtooth', -7], ['square', 7]]) {
     const o = osc(ctx, ty, f, t, stop);
     o.detune.value = det;
-    vibrato(ctx, o.frequency, t, stop, 5.5, f * 0.006, 0.3);
+    freqs.push(o.frequency);
     o.connect(lp);
   }
+  vibrato(ctx, freqs, t, stop, 5.5, f * 0.006, 0.3);
   lp.connect(g).connect(out);
 }
 
 function chipVoice(ctx, out, t, midi, dur, vel, R, duty) {
   const f = mtof(midi);
   const g = gain(ctx, 0);
-  const stop = adsr(g.gain, t, dur * 0.92, vel * 0.1, 0.001, 0.12, 0.65, 0.02);
+  const stop = adsr(g.gain, t, dur * 0.92, vel * 0.15, 0.001, 0.12, 0.65, 0.02);
   const o = osc(ctx, pulseWave(ctx, R, duty), f, t, stop);
   if (dur > 0.3) vibrato(ctx, o.frequency, t, stop, 6, f * 0.012, 0.18);
   o.connect(g).connect(out);
@@ -531,12 +553,15 @@ function choir(ctx, out, t, midi, dur, vel, R, vowel = 'a') {
   const g = gain(ctx, 0);
   const stop = adsr(g.gain, t, dur, vel * 0.5, 0.32, 0.4, 0.85, 0.7);
   const src = gain(ctx, 1);
+  const fa = [], fb = [];
   for (const det of [-12, -3, 5, 13]) {
     const o = osc(ctx, 'sawtooth', f, t, stop);
     o.detune.value = det;
-    vibrato(ctx, o.frequency, t, stop, 4.6 + det * 0.02, f * 0.007, 0.3);
+    (det < 0 ? fa : fb).push(o.frequency);
     o.connect(src);
   }
+  vibrato(ctx, fa, t, stop, 4.4, f * 0.007, 0.3);
+  vibrato(ctx, fb, t, stop, 4.9, f * 0.006, 0.35);
   for (const [ff, a] of VOWELS[vowel] || VOWELS.a) {
     const bp = filter(ctx, 'bandpass', ff, 7, t);
     const fg = gain(ctx, a * 0.5);
@@ -570,15 +595,17 @@ function brass(ctx, out, t, midi, dur, vel, R, o = {}) {
   const g = gain(ctx, 0);
   const stop = adsr(g.gain, t, dur, vel * 0.15, 0.04, 0.2, 0.75, 0.12);
   const lp = filter(ctx, 'lowpass', f * 1.2, 1.2, t);
-  lp.frequency.linearRampToValueAtTime(f * (3 + vel * 4) * (o.bright || 1), t + 0.07);
-  lp.frequency.setTargetAtTime(f * 2.6 * (o.bright || 1), t + 0.08, 0.25);
+  lp.frequency.linearRampToValueAtTime(nyq(ctx, f * (3 + vel * 4) * (o.bright || 1)), t + 0.07);
+  lp.frequency.setTargetAtTime(nyq(ctx, f * 2.6 * (o.bright || 1)), t + 0.08, 0.25);
+  const freqs = [];
   for (const det of [-6, 6]) {
     const s = osc(ctx, 'sawtooth', f, t, stop);
     s.detune.setValueAtTime(det - 35, t);
     s.detune.linearRampToValueAtTime(det, t + 0.05);
-    vibrato(ctx, s.frequency, t, stop, 5, f * 0.004, 0.35);
+    freqs.push(s.frequency);
     s.connect(lp);
   }
+  vibrato(ctx, freqs, t, stop, 5, f * 0.004, 0.35);
   lp.connect(g).connect(out);
 }
 

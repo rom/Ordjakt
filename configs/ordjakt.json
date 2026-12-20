@@ -26,8 +26,10 @@
   },
   "game": {
     "defaultDifficulty": "normal",
-    "variant": "classic",
-    "theme": "chalk",
+    "variant": "crossplay",
+    "ruleset": "",
+    "dictionary": "auto",
+    "theme": "classic",
     "scenario": "auto",
     "view": "2d",
     "language": "auto",

@@ -80,9 +80,9 @@ export function spline(pts, close = false) {
 }
 
 /** Smooth random ridge (hills, mountains, dunes) filled down to yBottom. */
-export function ridge(ctx, x0, x1, y, amp, n, yBottom, fill, extra = '') {
+export function ridge(ctx, x0, x1, y, amp, n, yBottom, fill, extra = '', seam = false) {
   const pts = [];
-  for (let i = 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, y - ctx.r(0, 1) * amp]);
+  for (let i = 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, seam && (i === 0 || i === n) ? y - amp / 2 : y - ctx.r(0, 1) * amp]);
   return `<path d="${spline(pts)}L${x1} ${yBottom}L${x0} ${yBottom}Z" fill="${fill}" ${extra}/>`;
 }
 
@@ -92,7 +92,7 @@ export function mountains(ctx, x0, x1, y, amp, n, yBottom, fill, extra = '') {
   for (let i = 1; i <= n; i++) {
     const x = x0 + (x1 - x0) * i / n;
     const peak = y - ctx.r(0.3, 1) * amp;
-    d += `L${f(x - (x1 - x0) / n / 2 + ctx.r(-15, 15))} ${f(peak)}L${f(x)} ${f(y - ctx.r(0, 0.3) * amp)}`;
+    d += `L${f(x - (x1 - x0) / n / 2 + ctx.r(-15, 15))} ${f(peak)}L${f(x)} ${f(i === n ? y : y - ctx.r(0, 0.3) * amp)}`;
   }
   return `<path d="${d}L${x1} ${yBottom}Z" fill="${fill}" ${extra}/>`;
 }

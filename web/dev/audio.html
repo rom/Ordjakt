@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordjakt – audio preview</title>
+<link rel="stylesheet" href="audio.css">
+<script type="module" src="audio.js"></script>
+</head>
+<body>
+<h1>Ordjakt audio preview</h1>
+<p class="hint">Every sound is synthesized live with the Web Audio API. Click anything to unlock audio.</p>
+<section class="controls">
+  <label>Music <input id="vol-music" type="range" min="0" max="1" step="0.01" value="0.7"></label>
+  <label>SFX <input id="vol-sfx" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+  <label><input id="mute" type="checkbox"> Mute</label>
+  <button id="stop" type="button">Stop music</button>
+  <button id="suspend" type="button">Suspend</button>
+  <button id="resume" type="button">Resume</button>
+  <span id="now">–</span>
+</section>
+<h2>Music</h2>
+<div id="tracks" class="grid"></div>
+<h2>Sound effects</h2>
+<div id="sfx" class="grid"></div>
+<h2>Offline render check</h2>
+<p><button id="check" type="button">Render 4 s of every track and measure</button></p>
+<pre id="report"></pre>
+</body>
+</html>

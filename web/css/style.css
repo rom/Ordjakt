@@ -337,3 +337,6 @@ kbd { display: inline-block; min-width: 1.8em; padding: 0.1em 0.45em; margin: 0 
 .code-key span { display: flex; flex-direction: column; align-items: center; padding: .15em; border-radius: 6px; background: rgba(255,255,255,.06); }
 .code-key span b { min-height: 1.1em; color: var(--accent); }
 .opp-progress { height: .5em; border-radius: 1em; background: rgba(255,255,255,.12); overflow: hidden; } .opp-progress i { display: block; height: 100%; background: var(--bad); transition: width .5s; }
+[hidden] { display: none !important; }
+.kb-host { width: min(100%, 42em); display: flex; justify-content: center; }
+.kb-host .osk { width: 100%; }
