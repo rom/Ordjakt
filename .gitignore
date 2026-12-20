@@ -6,3 +6,5 @@ node_modules/
 *.pp
 *.mod.fc
 deploy/selinux/tmp/
+__pycache__/
+.shots-data/

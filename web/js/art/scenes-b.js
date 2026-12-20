@@ -130,8 +130,16 @@ function woods(ctx) {
   const bark = ctx.lg([[0, '#2a1c12'], [0.3, '#5a3e28'], [0.6, '#3e2a1a'], [1, '#1a100a']], 0, 0, 1, 0);
   s = `<g><path d="M-420 1500L-360 -400H-80L-40 1500Z" fill="${bark}"/>${Array.from({ length: 16 }, (_, i) => `<path d="M${f(-330 + ctx.r(0, 220))} ${-300 + i * 110}q${f(ctx.r(-10, 10))} 40 0 80" stroke="#140c06" stroke-width="5" fill="none" opacity=".7"/>`).join('')}<path d="M-120 -400L-80 1500" stroke="#fff4d0" stroke-opacity=".18" stroke-width="14"/></g>`;
   s += `<g><path d="M1980 1500L2020 -400H2260L2320 1500Z" fill="${bark}"/>${Array.from({ length: 14 }, (_, i) => `<path d="M${f(2040 + ctx.r(0, 200))} ${-300 + i * 120}q${f(ctx.r(-10, 10))} 40 0 80" stroke="#140c06" stroke-width="5" fill="none" opacity=".7"/>`).join('')}<path d="M2030 -400L2000 1500" stroke="#fff4d0" stroke-opacity=".25" stroke-width="10"/></g>`;
-  // overhanging pine branches at the top
-  s += `<g ${ctx.blur(4)}>` + Array.from({ length: 8 }, (_, i) => `<g transform="translate(${-300 + i * 340} ${-160 + (i % 2) * 40}) rotate(${i % 2 ? 8 : -6})"><g class="sc-swing" style="--dur:${5 + i % 3}s;--amp:1.5deg">${Array.from({ length: 12 }, (_, k) => `<path d="M${k * 30} 0l-20 ${40 + (k % 3) * 10}M${k * 30} 0l20 ${40 + (k % 2) * 12}" stroke="#14301e" stroke-width="7" stroke-linecap="round"/>`).join('')}<path d="M0 0H360" stroke="#2a1a10" stroke-width="10"/></g></g>`).join('') + `</g>`;
+  // overhanging spruce boughs at the top
+  const bough = (x, y, len, ang, fl = 1) => {
+    let o = `<g transform="translate(${x} ${y}) scale(${fl} 1) rotate(${ang})"><g class="sc-swing" style="--dur:${f(ctx.r(5, 8))}s;--amp:1.2deg"><path d="M0 0Q${len / 2} 30 ${len} 70" stroke="#2a1a10" stroke-width="12" fill="none"/>`;
+    for (let k = 0; k < 14; k++) {
+      const t = k / 13, bx = len * t, by = 70 * t * t + 4, w = 70 * (1 - t * 0.6), h = 120 * (1 - t * 0.5);
+      o += `<path d="M${f(bx - w)} ${f(by + 6)}Q${f(bx - w * 0.3)} ${f(by + h * 0.7)} ${f(bx + w * 0.2)} ${f(by + h)}Q${f(bx + w * 0.4)} ${f(by + h * 0.4)} ${f(bx + w)} ${f(by)}Z" fill="${k % 2 ? '#14301e' : '#1c3e26'}"/>`;
+    }
+    return o + `</g></g>`;
+  };
+  s += `<g ${ctx.blur(3)}>` + bough(-420, -300, 700, 12) + bough(2340, -300, 700, 12, -1) + bough(-300, -380, 520, 22) + bough(2220, -380, 520, 22, -1) + `</g>`;
   layers.push({ d: 0.7, svg: s });
   return {
     layers,

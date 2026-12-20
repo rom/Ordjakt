@@ -104,29 +104,6 @@ ${groundShadow(p, 200, 506, 110, 13)}
   </g>
 </g>
 
-<g data-part="armR" data-pivot="262 304">
-  <!-- clipboard held against the hip -->
-  <g transform="rotate(8 270 440)">
-    <rect x="236" y="388" width="70" height="96" rx="5" fill="url(#${p}board)" stroke="${INK}" stroke-width="2"/>
-    <rect x="243" y="400" width="56" height="78" fill="url(#${p}paper)" stroke="#b8b0a0" stroke-width=".8"/>
-    <rect x="245" y="397" width="56" height="78" fill="url(#${p}paper)" stroke="#b8b0a0" stroke-width=".8" transform="rotate(-3 273 436)"/>
-    <path d="M250 414h40M250 422h34M250 430h40M250 438h28M250 446h38M250 454h30" stroke="#8aa0c0" stroke-width="1.6"/>
-    <rect x="250" y="459" width="6" height="6" fill="none" stroke="#c03030" stroke-width="1.2"/><path d="M251 461l2 3 5 -7" stroke="#2a9a3a" stroke-width="1.6" fill="none"/>
-    <rect x="252" y="382" width="38" height="16" rx="4" fill="url(#${p}metal)" stroke="#3a3f48" stroke-width="1.2"/>
-    <circle cx="271" cy="388" r="3" fill="#3a3f48"/>
-    ${sticky(276, 440, 26, 24, 12, '#fff27a', '#c8b02a')}
-    ${sticky(258, 460, 22, 20, -10, '#ff9ec4', '#c8507a', 2)}
-  </g>
-  <path d="M258 300C276 302 290 316 292 336L296 372C286 380 274 380 266 374L262 340C258 326 250 310 258 300Z" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
-  <path d="M${'282 318'}C286 336 288 352 288 366" stroke="#fff" stroke-width="2.4" opacity=".55" fill="none" stroke-linecap="round"/>
-  <path d="${limb(282, 378, 278, 436, 12, 9.5)}" fill="url(#${p}skinFlat)" stroke="${INK}" stroke-width="2"/>
-  <path d="M276 392C280 404 282 414 280 424" stroke="#c9917a" stroke-width="1" opacity=".6" fill="none"/>
-  <path d="M262 368C272 380 292 380 300 368L302 380C292 392 270 392 262 382Z" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="1.8"/>
-  <path d="M264 375C274 384 290 384 300 375" stroke="#7a94b8" stroke-width="1.2" fill="none"/>
-  ${sticky(268, 344, 20, 18, -14, '#a6f08a', '#4a9a3a', 2)}
-  ${hand(p, 278, 434, { pose: 'hold', ink: INK, shade: SKIN.shade, flip: true, angle: 6 })}
-</g>
-
 <g data-part="head" data-pivot="200 262">
   <!-- ears -->
   <path d="M128 168C112 160 106 184 114 198C120 208 128 208 132 204Z" fill="url(#${p}skinFlat)" stroke="${INK}" stroke-width="2"/>
@@ -209,6 +186,29 @@ ${groundShadow(p, 200, 506, 110, 13)}
   ${hand(p, 140, 372, { pose: 'hold', ink: INK, shade: SKIN.shade, angle: -70, s: .95 })}
   ${sticky(108, 342, 20, 18, 10, '#ff9ec4', '#c8507a', 2)}
 </g>
+<g data-part="armR" data-pivot="262 304">
+  <!-- clipboard held against the hip -->
+  <g transform="rotate(8 270 440)">
+    <rect x="236" y="388" width="70" height="96" rx="5" fill="url(#${p}board)" stroke="${INK}" stroke-width="2"/>
+    <rect x="243" y="400" width="56" height="78" fill="url(#${p}paper)" stroke="#b8b0a0" stroke-width=".8"/>
+    <rect x="245" y="397" width="56" height="78" fill="url(#${p}paper)" stroke="#b8b0a0" stroke-width=".8" transform="rotate(-3 273 436)"/>
+    <path d="M250 414h40M250 422h34M250 430h40M250 438h28M250 446h38M250 454h30" stroke="#8aa0c0" stroke-width="1.6"/>
+    <rect x="250" y="459" width="6" height="6" fill="none" stroke="#c03030" stroke-width="1.2"/><path d="M251 461l2 3 5 -7" stroke="#2a9a3a" stroke-width="1.6" fill="none"/>
+    <rect x="252" y="382" width="38" height="16" rx="4" fill="url(#${p}metal)" stroke="#3a3f48" stroke-width="1.2"/>
+    <circle cx="271" cy="388" r="3" fill="#3a3f48"/>
+    ${sticky(276, 440, 26, 24, 12, '#fff27a', '#c8b02a')}
+    ${sticky(258, 460, 22, 20, -10, '#ff9ec4', '#c8507a', 2)}
+  </g>
+  <path d="M258 300C276 302 290 316 292 336L296 372C286 380 274 380 266 374L262 340C258 326 250 310 258 300Z" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
+  <path d="M${'282 318'}C286 336 288 352 288 366" stroke="#fff" stroke-width="2.4" opacity=".55" fill="none" stroke-linecap="round"/>
+  <path d="${limb(282, 378, 278, 436, 12, 9.5)}" fill="url(#${p}skinFlat)" stroke="${INK}" stroke-width="2"/>
+  <path d="M276 392C280 404 282 414 280 424" stroke="#c9917a" stroke-width="1" opacity=".6" fill="none"/>
+  <path d="M262 368C272 380 292 380 300 368L302 380C292 392 270 392 262 382Z" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="1.8"/>
+  <path d="M264 375C274 384 290 384 300 375" stroke="#7a94b8" stroke-width="1.2" fill="none"/>
+  ${sticky(268, 344, 20, 18, -14, '#a6f08a', '#4a9a3a', 2)}
+  ${hand(p, 278, 434, { pose: 'hold', ink: INK, shade: SKIN.shade, flip: true, angle: 6 })}
+</g>
+
 `;
 }
 

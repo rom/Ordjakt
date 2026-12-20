@@ -80,7 +80,7 @@ export function build(p) {
     <!-- head -->
     <g data-part="head" data-pivot="200 268">
       <!-- back hair -->
-      <path d="M108 200C96 140 132 92 200 90C268 92 304 140 292 200C286 170 276 150 262 140L140 140C124 150 114 170 108 200Z" fill="url(#${p}hair)" stroke="${INK}" stroke-width="2.4"/>
+      <path d="M106 200C92 134 130 82 200 80C270 82 308 134 294 200C286 170 276 150 262 140L140 140C124 150 114 170 108 200Z" fill="url(#${p}hair)" stroke="${INK}" stroke-width="2.4"/>
       <!-- ears + studs -->
       <g><ellipse cx="114" cy="200" rx="14" ry="19" fill="url(#${p}skin)" stroke="${INK}" stroke-width="2.2"/><path d="M117 191C108 191 106 206 114 211" stroke="${SKIN.deep}" stroke-width="2.2" fill="none" opacity=".7"/><circle cx="113" cy="216" r="3.2" fill="#3ad6c0" stroke="${INK}" stroke-width="1"/></g>
       <g><ellipse cx="286" cy="200" rx="14" ry="19" fill="url(#${p}skin)" stroke="${INK}" stroke-width="2.2"/><path d="M283 191C292 191 294 206 286 211" stroke="${SKIN.deep}" stroke-width="2.2" fill="none" opacity=".7"/><circle cx="287" cy="216" r="3.2" fill="#3ad6c0" stroke="${INK}" stroke-width="1"/></g>
@@ -102,7 +102,7 @@ export function build(p) {
       ${brow(p, 'L', 164, 156, { w: 32, h: 5.5, color: HAIR[2], ink: HAIR[3], arch: 6, tilt: 2 })}
       ${brow(p, 'R', 236, 156, { w: 32, h: 5.5, color: HAIR[2], ink: HAIR[3], arch: 6, tilt: 2 })}
       <!-- front hair swept back with loose strands -->
-      <path d="M114 176C110 128 146 96 200 96C254 96 290 128 286 176C280 150 266 130 244 122C230 130 212 132 196 126C176 134 152 132 138 128C126 140 118 156 114 176Z" fill="url(#${p}hair)" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M114 176C108 122 146 86 200 86C254 86 292 122 286 176C280 150 266 130 244 122C230 130 212 132 196 126C176 134 152 132 138 128C126 140 118 156 114 176Z" fill="url(#${p}hair)" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
       <path d="M130 140C144 116 170 104 196 102M150 126C170 112 196 108 222 110M236 118C254 122 270 136 278 154" stroke="${HAIR[3]}" stroke-width="1.5" fill="none" opacity=".6"/>
       <path d="M138 128C130 146 126 160 126 180" stroke="url(#${p}hair)" stroke-width="4" fill="none" stroke-linecap="round"/>
       <path d="M138 128C130 146 126 160 126 180" stroke="${INK}" stroke-width="1" fill="none" opacity=".6"/>

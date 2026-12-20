@@ -35,26 +35,25 @@ const K3 = {
   paper: { tile: 1, th: 0, bevel: 0, radius: 0, frame: 0.45, frameH: 0, slab: 0, pol: 0.42, planeY: 0.01 },
 };
 
-function roundedRect(w, h, r, x0 = -w / 2, y0 = -h / 2) {
-  const s = new THREE.Shape();
-  r = Math.min(r, w / 2, h / 2);
-  s.moveTo(x0 + r, y0);
-  s.lineTo(x0 + w - r, y0); s.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r);
-  s.lineTo(x0 + w, y0 + h - r); s.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h);
-  s.lineTo(x0 + r, y0 + h); s.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r);
-  s.lineTo(x0, y0 + r); s.quadraticCurveTo(x0, y0, x0 + r, y0);
-  return s;
+function roundedPoints(w, h, r, x0 = -w / 2, y0 = -h / 2, seg = 6) {
+  // Explicit outline without a duplicated closing point (keeps earcut happy).
+  r = Math.max(0, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4));
+  const pts = [];
+  const arc = (cx, cy, a0) => {
+    for (let i = 0; i <= seg; i++) {
+      const a = a0 + (i / seg) * (Math.PI / 2);
+      pts.push(new THREE.Vector2(cx + Math.cos(a) * r, cy + Math.sin(a) * r));
+    }
+  };
+  if (r <= 1e-4) return [new THREE.Vector2(x0, y0), new THREE.Vector2(x0 + w, y0), new THREE.Vector2(x0 + w, y0 + h), new THREE.Vector2(x0, y0 + h)];
+  arc(x0 + w - r, y0 + r, -Math.PI / 2);
+  arc(x0 + w - r, y0 + h - r, 0);
+  arc(x0 + r, y0 + h - r, Math.PI / 2);
+  arc(x0 + r, y0 + r, Math.PI);
+  return pts.filter((p, i) => i === 0 || p.distanceTo(pts[i - 1]) > 1e-6);
 }
-function roundedRectPath(w, h, r, x0 = -w / 2, y0 = -h / 2) {
-  const p = new THREE.Path();
-  r = Math.min(r, w / 2, h / 2);
-  p.moveTo(x0 + r, y0);
-  p.lineTo(x0 + w - r, y0); p.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r);
-  p.lineTo(x0 + w, y0 + h - r); p.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h);
-  p.lineTo(x0 + r, y0 + h); p.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r);
-  p.lineTo(x0, y0 + r); p.quadraticCurveTo(x0, y0, x0 + r, y0);
-  return p;
-}
+const roundedRect = (w, h, r, x0, y0) => new THREE.Shape(roundedPoints(w, h, r, x0, y0));
+const roundedRectPath = (w, h, r, x0, y0) => new THREE.Path(roundedPoints(w, h, r, x0, y0));
 
 /** Rounded bevelled block, centred at the origin, top face (group 0) UV-mapped 0..1. */
 function tileGeometry(size, height, radius, bevel, segs = 4) {
@@ -238,7 +237,7 @@ export function createGrid3D(view) {
       face = theme.dark ? mix(theme.panel, '#ffffff', 0.08) : '#fbfaf7'; face2 = darken(face, 0.1); letter = theme.dark ? theme.text : '#1c1c1c';
       if (theme.id === 'contrast') { face = '#000000'; face2 = '#222'; letter = '#ffffff'; }
     }
-    const solid = (c) => { face = c; face2 = darken(c, 0.18); letter = S.stateLetter || '#fff'; value = letter; };
+    const solid = (c) => { face = c; face2 = darken(c, 0.18); letter = S.stateLetter && luma(S.stateLetter) < 0.5 === luma(c) > 0.5 ? S.stateLetter : (luma(c) > 0.62 ? '#151515' : '#ffffff'); value = letter; };
     switch (st) {
       case 'correct': if (k === 'board') face = mix(face, S.found, 0.4); else solid(S.correct); break;
       case 'present': solid(S.present); break;
@@ -521,7 +520,7 @@ export function createGrid3D(view) {
     // base slab
     const outerW = W + 2 * f, outerH = H + 2 * f;
     const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRect(outerW, outerH, f * 0.6), { depth: k3.slab, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3, curveSegments: 8 }).rotateX(-Math.PI / 2), frameMat);
-    slab.position.y = -k3.slab - 0.04; slab.castShadow = true; slab.receiveShadow = true;
+    slab.position.y = -k3.slab - 0.1; slab.castShadow = true; slab.receiveShadow = true;
     boardGroup.add(slab);
     // play surface
     const surf = new THREE.Mesh(new THREE.PlaneGeometry(W, H).rotateX(-Math.PI / 2), surfaceMat);
@@ -542,7 +541,7 @@ export function createGrid3D(view) {
         rm.position.y = k3.frameH + 0.04; boardGroup.add(rm);
       }
     }
-    shadowCatcher.position.y = -k3.slab - 0.1;
+    shadowCatcher.position.y = -k3.slab - 0.15;
   }
 
   function makeFrameMaterial() {
@@ -775,6 +774,7 @@ export function createGrid3D(view) {
     camera.aspect = w / h;
     // the narrower the viewport, the wider the fov feels: use a moderate fov
     camera.fov = camera.aspect < 0.8 ? 38 : 30;
+    camera.near = 0.05; camera.far = 2000;
     camera.updateProjectionMatrix();
     const corners = boundsCorners();
     const pol = basePol();
@@ -784,13 +784,14 @@ export function createGrid3D(view) {
       const mid = (lo + hi) / 2;
       placeCamera(0, pol, mid);
       let ok = true;
-      for (const p of corners) { v.copy(p).project(camera); if (Math.abs(v.x) > 0.96 || Math.abs(v.y) > 0.93 || v.z > 1) { ok = false; break; } }
+      for (const p of corners) { v.copy(p).project(camera); if (Math.abs(v.x) > 0.96 || Math.abs(v.y) > 0.93 || v.z > 1 || v.z < -1) { ok = false; break; } }
       if (ok) hi = mid; else lo = mid;
     }
     cam.fitDist = hi;
     if (snap) { cam.az = cam.tAz = 0; cam.pol = cam.tPol = pol; cam.zoom = cam.tZoom = 1; }
     cam.dist = cam.fitDist * cam.zoom;
     placeCamera(cam.az, cam.pol, cam.dist);
+    camera.near = Math.max(0.05, cam.dist * 0.2); camera.far = cam.dist * 3 + 20; camera.updateProjectionMatrix();
     // shadow camera covers the board
     const R = Math.max(view.cols, view.rows) / 2 + 2;
     key.position.set(-R * 0.6, R * 2.2, R * 1.1);
@@ -988,6 +989,8 @@ export function createGrid3D(view) {
     if (Math.abs(cam.tAz - cam.az) + Math.abs(cam.tPol - cam.pol) + Math.abs(cam.tZoom - cam.zoom) > 1e-4) busy = true;
     cam.dist = cam.fitDist * cam.zoom;
     placeCamera(cam.az, cam.pol, cam.dist);
+    const nr = Math.max(0.05, cam.dist * 0.2), fr = cam.dist * 3 + 20;
+    if (Math.abs(camera.near - nr) > 1e-3 || Math.abs(camera.far - fr) > 1e-2) { camera.near = nr; camera.far = fr; camera.updateProjectionMatrix(); }
     // animations
     for (const a of anims) {
       const t = (now - a.t0) / a.dur;

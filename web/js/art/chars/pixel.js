@@ -94,17 +94,6 @@ ${groundShadow(p, 200, 506, 112, 13)}
   <rect x="179" y="342" width="6" height="10" rx="2" fill="url(#${p}metal)"/><rect x="215" y="344" width="6" height="10" rx="2" fill="url(#${p}metal)"/>
 </g>
 
-<g data-part="armR" data-pivot="264 306">
-  <path d="M256 290C280 292 294 310 296 336L298 396C290 406 274 406 266 398L262 344C258 328 246 300 256 290Z" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
-  <path d="${limb(282, 396, 284, 446, 15, 13)}" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
-  <path d="M288 320C292 346 292 372 290 392" stroke="#8a80d0" stroke-width="2.4" opacity=".4" fill="none" stroke-linecap="round"/>
-  <path d="M270 440H298V452H270Z" fill="#2a2448" stroke="${INK}" stroke-width="1.6"/>
-  <!-- LED wristband -->
-  <rect x="272" y="452" width="24" height="7" rx="3" fill="#111" stroke="${INK}" stroke-width="1"/>
-  <rect x="275" y="454" width="18" height="3" rx="1.5" fill="#ff4ad8"><animate attributeName="fill" values="#ff4ad8;${CYAN};#7aff6a;#ff4ad8" dur="3s" repeatCount="indefinite"/></rect>
-  ${hand(p, 284, 458, { pose: 'open', ink: INK, shade: SKIN.shade, flip: true, angle: -4, s: .92 })}
-</g>
-
 <g data-part="head" data-pivot="200 266">
   <!-- back hair -->
   <path d="M126 170C112 120 140 80 200 78C262 80 290 122 274 172L270 206C262 196 140 196 130 206Z" fill="url(#${p}hair)" stroke="#05050a" stroke-width="2"/>
@@ -184,6 +173,17 @@ ${groundShadow(p, 200, 506, 112, 13)}
   </g>
   ${hand(p, 158, 404, { pose: 'hold', ink: INK, shade: SKIN.shade, angle: -80, s: .95 })}
 </g>
+<g data-part="armR" data-pivot="264 306">
+  <path d="M256 290C280 292 294 310 296 336L298 396C290 406 274 406 266 398L262 344C258 328 246 300 256 290Z" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
+  <path d="${limb(282, 396, 284, 446, 15, 13)}" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
+  <path d="M288 320C292 346 292 372 290 392" stroke="#8a80d0" stroke-width="2.4" opacity=".4" fill="none" stroke-linecap="round"/>
+  <path d="M270 440H298V452H270Z" fill="#2a2448" stroke="${INK}" stroke-width="1.6"/>
+  <!-- LED wristband -->
+  <rect x="272" y="452" width="24" height="7" rx="3" fill="#111" stroke="${INK}" stroke-width="1"/>
+  <rect x="275" y="454" width="18" height="3" rx="1.5" fill="#ff4ad8"><animate attributeName="fill" values="#ff4ad8;${CYAN};#7aff6a;#ff4ad8" dur="3s" repeatCount="indefinite"/></rect>
+  ${hand(p, 284, 458, { pose: 'open', ink: INK, shade: SKIN.shade, flip: true, angle: -4, s: .92 })}
+</g>
+
 `;
 }
 

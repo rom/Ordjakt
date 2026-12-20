@@ -33,6 +33,35 @@ def hunspell_ok(dic, words):
                        capture_output=True, text=True, encoding='utf-8')
     return set(p.stdout.split())
 
+# Abbreviations hunspell lists in lower case; the stem rules below catch most.
+BLOCK = {'en': {'ASAP', 'ETC', 'MPH', 'RPM', 'AKA', 'DIY', 'FAQ', 'PHD', 'DDS', 'CONJ', 'CONF', 'CONC', 'INV', 'INF', 'PROC', 'PRON', 'PROX', 'REQ', 'EST', 'NTH', 'FTH'}}
+
+def dic_entries(dic):
+    """The stems listed in the .dic file."""
+    stems = set()
+    with open(f'/usr/share/hunspell/{dic}.dic', encoding='utf-8', errors='replace') as f:
+        next(f, None)
+        for line in f:
+            head = line.split('/')[0].split()
+            w = head[0] if head else ''
+            if not w:
+                continue
+            stems.add(w)
+    return stems
+
+def single_letter_stems(dic, words):
+    """Words that are only a prefix on a one-letter stem (re + q = REQ)."""
+    p = subprocess.run(['hunspell', '-d', dic, '-m'], input='\n'.join(words),
+                       capture_output=True, text=True, encoding='utf-8', errors='replace')
+    bad = set()
+    for line in p.stdout.splitlines():
+        parts = line.split()
+        st = [t[3:] for t in parts[1:] if t.startswith('st:')]
+        prefix = [t for t in parts[1:] if ':' not in t]
+        if st and prefix and all(len(x) <= 1 for x in st):
+            bad.add(parts[0])
+    return bad
+
 def build(lang):
     dic, alpha, caps, limit = LANGS[lang]
     alpha = set(alpha)
@@ -53,8 +82,13 @@ def build(lang):
             break
     low = hunspell_ok(dic, [w for w, _ in cands])
     cap = hunspell_ok(dic, [w.capitalize() for w, _ in cands]) if caps else set()
+    stems = dic_entries(dic)
+    tiny = single_letter_stems(dic, [w for w, _ in cands if w in low])
+    block = BLOCK.get(lang, set())
     out = []
     for w, u in cands:
+        if u in block or (w in tiny and w not in stems):
+            continue
         if w in low or (caps and w.capitalize() in cap):
             # two-letter words must be in the top of the list, to keep junk out
             if len(u) == 2 and len(out) > 4000:

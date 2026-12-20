@@ -52,6 +52,8 @@ function boss1(ctx) {
     return o + `</g>`;
   };
   s = press(160, 1) + press(1760, -1);
+  // giant letter stamp pumping at the top
+  s += `<g transform="translate(960 -420)"><g class="sc-press" style="--dur:3.2s;--py:90px"><rect x="-26" y="-400" width="52" height="560" fill="${iron}"/><rect x="-170" y="150" width="340" height="90" rx="10" fill="${ctx.lg([[0, '#5a3a22'], [1, '#2a1a0e']])}"/><rect x="-190" y="236" width="380" height="60" fill="#14142e"/><text x="0" y="285" text-anchor="middle" font-family="Georgia" font-weight="700" font-size="58" fill="#4a3aff">ORD</text><rect x="-190" y="236" width="380" height="8" fill="#6a5aff" opacity=".6"/></g></g>`;
   // hanging lamps with sickly light
   for (const x of [560, 1360]) s += `<g transform="translate(${x} -300)"><line x1="0" y1="0" x2="0" y2="430" stroke="#222" stroke-width="4"/><g transform="translate(0 430)" class="sc-swing" style="--dur:4s;--amp:2deg">${beam(ctx, 0, 30, 70, 560, 700, 0, '#9affd0', 0.13)}<path d="M-50 30L-30 -10H30L50 30Z" fill="#2a3a34"/><ellipse cx="0" cy="30" rx="50" ry="10" fill="#cfffe8"/></g></g>`;
   layers.push({ d: 0.12, svg: s });
@@ -242,7 +244,7 @@ function boss4(ctx) {
   s += `<rect x="-1200" y="660" width="4320" height="1000" fill="${ctx.lg([[0, '#a88aff', 0.1], [1, '#000', 0.45]])}"/>`;
   layers.push({ d: 0.3, svg: s });
 
-  let next = 1.5, boltLife = 0, b1 = null, b2 = null;
+  let next = 3.5, boltLife = 0, b1 = null, b2 = null;
   const rnd = (a, b) => a + Math.random() * (b - a);
   return {
     layers,

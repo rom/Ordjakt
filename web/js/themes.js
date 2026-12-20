@@ -141,7 +141,7 @@ export const THEMES = {
       QW: { fill: '#9a00ff', label: '#ffffff' }, QL: { fill: '#00b386', label: '#000000' },
       ST: { fill: '#ff4fc3', label: '#000000' },
     },
-    state: { ...STATE, correct: '#00b000', present: '#ffb000', absent: '#505050', found: '#00ff66', selected: '#00e5ff', hint: '#ff00ff', bad: '#ff0000', pending: '#ffffff', cursor: '#00e5ff', block: '#ffffff', owner0: '#00e5ff', owner1: '#ff7a00', stateLetter: '#000000' },
+    state: { ...STATE, correct: '#00c800', present: '#ffb000', absent: '#a8a8a8', found: '#00ff66', selected: '#00e5ff', hint: '#ff00ff', bad: '#ff0000', pending: '#ffffff', cursor: '#00e5ff', block: '#ffffff', owner0: '#00e5ff', owner1: '#ff7a00', stateLetter: '#000000' },
     m3d: { frameRough: 0.5, boardRough: 0.6, tileRough: 0.4, tileMetal: 0.0, frameClear: 0.0 },
   },
 };

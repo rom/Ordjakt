@@ -128,7 +128,7 @@ kbd { display: inline-block; min-width: 1.8em; padding: 0.1em 0.45em; margin: 0 
 .ltile:nth-child(odd) { --r: -3deg; } .ltile:nth-child(even) { --r: 2.5deg; }
 @keyframes tileDrop { from { opacity: 0; transform: translateY(-120vh) rotate(25deg); } }
 @keyframes tileFloat { 0%, 100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(calc(var(--r) * -1)) translateY(-0.05em); } }
-.tagline { margin: 0; font-family: var(--hand); font-size: 1.5em; color: var(--ink); text-shadow: 0 2px 8px rgba(0,0,0,.7); text-align: center; }
+.tagline { margin: 0; padding: .1em .9em; border-radius: 999px; font-family: var(--hand); font-size: 1.5em; color: #fff8e8; background: rgba(20,14,30,.55); backdrop-filter: blur(3px); text-shadow: 0 1px 3px rgba(0,0,0,.8); text-align: center; }
 .title-menu { display: grid; grid-template-columns: repeat(2, minmax(10em, 15em)); gap: var(--gap); }
 .title-menu .btn:first-child { grid-column: 1 / -1; }
 .title-menu .btn { backdrop-filter: blur(6px); }

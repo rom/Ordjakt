@@ -9,16 +9,18 @@ import (
 // helpers whose names start with "_" (skipped by a plain go:embed).
 func TestEmbeddedClient(t *testing.T) {
 	for _, p := range []string{
-		"index.html", "js/main.js", "js/ui.js", "js/cinema.js", "js/board3d.js", "js/audio.js",
-		"js/art/chars/_kitA.js", "js/art/chars/_kitB.js", "js/art/chars/_kitBoss.js",
-		"js/art/scenes/_kitA.js", "js/art/scenes/_kitB.js",
-		"i18n/en.json", "i18n/sv.json", "vendor/three/three.module.min.js",
+		"index.html", "js/main.js", "js/ui.js", "js/play/session.js", "js/games/crossplay.js",
+		"js/core/dict.js", "js/audio/audio.js", "js/art/chars/_kit.js", "js/view/grid.js",
+		"i18n/en.json", "words/en.txt", "words/sv.txt", "words/de.txt", "words/it.txt",
+		"fonts/LICENSES.txt", "vendor/three/three.module.min.js",
 	} {
 		if _, err := fs.Stat(FS(), p); err != nil {
 			t.Errorf("%s not embedded: %v", p, err)
 		}
 	}
-	if _, err := fs.Stat(FS(), "dev"); err == nil {
-		t.Error("dev/ must not be embedded")
+	for _, p := range []string{"dev", "test"} {
+		if _, err := fs.Stat(FS(), p); err == nil {
+			t.Errorf("%s/ must not be embedded", p)
+		}
 	}
 }

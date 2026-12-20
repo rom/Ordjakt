@@ -87,54 +87,6 @@ ${groundShadow(p, 200, 506, 118, 13)}
   <path d="M132 312l-2 8M138 309l-1 8M144 307v8M150 306v8M156 305v8M162 305v8M268 312l2 8M262 309l1 8M256 307v8M250 306v8M244 305v8M238 305v8" stroke="#c8a040" stroke-width="1.6" stroke-linecap="round"/>
 </g>
 
-<g data-part="armL" data-pivot="136 308">
-  <path d="M146 298C124 298 110 312 106 336C102 360 102 380 106 398C116 406 130 406 138 398C140 376 142 352 150 334C156 320 156 302 146 298Z" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
-  <path d="${limb(122, 396, 150, 396, 15, 13)}" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
-  <path d="M146 384C152 388 152 402 146 408" stroke="#c8a040" stroke-width="4" fill="none"/>
-  <path d="M116 316C110 340 110 364 112 384" stroke="#6a8ac0" stroke-width="2.4" opacity=".45" fill="none" stroke-linecap="round"/>
-  <!-- open pocket watch on the palm -->
-  ${hand(p, 154, 396, { pose: 'open', ink: INK, shade: SKIN.shade, angle: -96, s: .95 })}
-  <g>
-    <circle cx="180" cy="384" r="19" fill="url(#${p}gold)" stroke="#6a4a10" stroke-width="1.6"/>
-    <circle cx="180" cy="384" r="15" fill="url(#${p}dial)" stroke="#8a6418" stroke-width="1"/>
-    <g stroke="#3a2a1a" stroke-width="1.2"><path d="M180 371v3M180 394v3M167 384h3M190 384h3"/><path d="M189 375l-1.6 1.6M171 375l1.6 1.6M171 393l1.6 -1.6M189 393l-1.6 -1.6" stroke-width=".8"/></g>
-    <path d="M180 384L180 374" stroke="#1a1410" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M180 384L187 388" stroke="#1a1410" stroke-width="1.4" stroke-linecap="round"/>
-    <path d="M180 384L180 371" stroke="#c03030" stroke-width=".8" stroke-linecap="round">
-      <animateTransform attributeName="transform" type="rotate" from="0 180 384" to="360 180 384" dur="60s" repeatCount="indefinite"/>
-    </path>
-    <circle cx="180" cy="384" r="1.6" fill="#1a1410"/>
-    <path d="M168 376C172 370 178 368 184 368" stroke="#fff" stroke-width="2" opacity=".7" fill="none" stroke-linecap="round"/>
-    <rect x="176" y="360" width="8" height="6" rx="2" fill="url(#${p}gold)" stroke="#6a4a10" stroke-width=".8"/>
-    <circle cx="180" cy="357" r="3.4" fill="none" stroke="url(#${p}gold)" stroke-width="1.8"/>
-    ${twinkle(194, 372, 6, 2.4, .5)}
-  </g>
-</g>
-
-<g data-part="armR" data-pivot="264 308">
-  <path d="M254 298C276 298 290 312 294 336C298 360 298 380 294 398C284 406 270 406 262 398C260 376 258 352 250 334C244 320 244 302 254 298Z" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
-  <path d="${limb(280, 398, 268, 428, 15, 13)}" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
-  <path d="M256 422C262 430 276 432 282 426" stroke="#c8a040" stroke-width="4" fill="none"/>
-  <path d="M286 316C292 340 292 364 290 384" stroke="#6a8ac0" stroke-width="2.4" opacity=".45" fill="none" stroke-linecap="round"/>
-  <!-- ticket punch with a ticket -->
-  <g>
-    <path d="M262 432L254 474C253 480 261 482 263 476L270 436Z" fill="#7a1e24" stroke="${INK}" stroke-width="1.4"/>
-    <path d="M274 432L286 472C288 478 296 476 294 470L280 430Z" fill="#7a1e24" stroke="${INK}" stroke-width="1.4"/>
-    <path d="M258 466l8 2M284 462l7 -2" stroke="#c04048" stroke-width="1.2"/>
-    <g transform="rotate(-12 284 396)">
-      <rect x="266" y="384" width="50" height="22" rx="3" fill="url(#${p}ticket)" stroke="#a07a2a" stroke-width="1.2"/>
-      <path d="M266 389h50M266 401h50" stroke="#c89a40" stroke-width=".8" stroke-dasharray="2 2"/>
-      <path d="M284 393h22M284 398h16" stroke="#8a6420" stroke-width="1.4"/>
-      <circle cx="310" cy="395" r="2.6" fill="#24385e"/>
-    </g>
-    <path d="M262 432L258 400C258 394 264 392 266 398L270 432Z" fill="url(#${p}steel)" stroke="#2a2e36" stroke-width="1.4"/>
-    <path d="M272 432L280 404C282 398 288 400 287 406L280 434Z" fill="url(#${p}steel)" stroke="#2a2e36" stroke-width="1.4"/>
-    <circle cx="270" cy="424" r="4" fill="#9aa2ae" stroke="#2a2e36" stroke-width="1.2"/>
-    <path d="M261 404v16" stroke="#fff" stroke-width="1.4" opacity=".7"/>
-  </g>
-  ${hand(p, 270, 428, { pose: 'hold', ink: INK, shade: SKIN.shade, flip: true, angle: 4 })}
-</g>
-
 <g data-part="head" data-pivot="200 268">
   <!-- ears and grey sideburns -->
   <path d="M126 176C110 168 104 194 112 208C118 218 128 218 132 212Z" fill="url(#${p}skinFlat)" stroke="${INK}" stroke-width="2"/>
@@ -186,6 +138,54 @@ ${groundShadow(p, 200, 506, 118, 13)}
   </g>
   <rect x="190" y="130" width="20" height="10" rx="2" fill="url(#${p}brass)" stroke="#5a3e0a" stroke-width="1"/>
 </g>
+<g data-part="armL" data-pivot="136 308">
+  <path d="M146 298C124 298 110 312 106 336C102 360 102 380 106 398C116 406 130 406 138 398C140 376 142 352 150 334C156 320 156 302 146 298Z" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
+  <path d="${limb(122, 396, 150, 396, 15, 13)}" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
+  <path d="M146 384C152 388 152 402 146 408" stroke="#c8a040" stroke-width="4" fill="none"/>
+  <path d="M116 316C110 340 110 364 112 384" stroke="#6a8ac0" stroke-width="2.4" opacity=".45" fill="none" stroke-linecap="round"/>
+  <!-- open pocket watch on the palm -->
+  ${hand(p, 154, 396, { pose: 'open', ink: INK, shade: SKIN.shade, angle: -96, s: .95 })}
+  <g>
+    <circle cx="180" cy="384" r="19" fill="url(#${p}gold)" stroke="#6a4a10" stroke-width="1.6"/>
+    <circle cx="180" cy="384" r="15" fill="url(#${p}dial)" stroke="#8a6418" stroke-width="1"/>
+    <g stroke="#3a2a1a" stroke-width="1.2"><path d="M180 371v3M180 394v3M167 384h3M190 384h3"/><path d="M189 375l-1.6 1.6M171 375l1.6 1.6M171 393l1.6 -1.6M189 393l-1.6 -1.6" stroke-width=".8"/></g>
+    <path d="M180 384L180 374" stroke="#1a1410" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M180 384L187 388" stroke="#1a1410" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M180 384L180 371" stroke="#c03030" stroke-width=".8" stroke-linecap="round">
+      <animateTransform attributeName="transform" type="rotate" from="0 180 384" to="360 180 384" dur="60s" repeatCount="indefinite"/>
+    </path>
+    <circle cx="180" cy="384" r="1.6" fill="#1a1410"/>
+    <path d="M168 376C172 370 178 368 184 368" stroke="#fff" stroke-width="2" opacity=".7" fill="none" stroke-linecap="round"/>
+    <rect x="176" y="360" width="8" height="6" rx="2" fill="url(#${p}gold)" stroke="#6a4a10" stroke-width=".8"/>
+    <circle cx="180" cy="357" r="3.4" fill="none" stroke="url(#${p}gold)" stroke-width="1.8"/>
+    ${twinkle(194, 372, 6, 2.4, .5)}
+  </g>
+</g>
+
+<g data-part="armR" data-pivot="264 308">
+  <path d="M254 298C276 298 290 312 294 336C298 360 298 380 294 398C284 406 270 406 262 398C260 376 258 352 250 334C244 320 244 302 254 298Z" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
+  <path d="${limb(280, 398, 268, 428, 15, 13)}" fill="url(#${p}sleeve)" stroke="${INK}" stroke-width="2"/>
+  <path d="M256 422C262 430 276 432 282 426" stroke="#c8a040" stroke-width="4" fill="none"/>
+  <path d="M286 316C292 340 292 364 290 384" stroke="#6a8ac0" stroke-width="2.4" opacity=".45" fill="none" stroke-linecap="round"/>
+  <!-- ticket punch with a ticket -->
+  <g>
+    <path d="M262 432L254 474C253 480 261 482 263 476L270 436Z" fill="#7a1e24" stroke="${INK}" stroke-width="1.4"/>
+    <path d="M274 432L286 472C288 478 296 476 294 470L280 430Z" fill="#7a1e24" stroke="${INK}" stroke-width="1.4"/>
+    <path d="M258 466l8 2M284 462l7 -2" stroke="#c04048" stroke-width="1.2"/>
+    <g transform="rotate(-12 284 396)">
+      <rect x="266" y="384" width="50" height="22" rx="3" fill="url(#${p}ticket)" stroke="#a07a2a" stroke-width="1.2"/>
+      <path d="M266 389h50M266 401h50" stroke="#c89a40" stroke-width=".8" stroke-dasharray="2 2"/>
+      <path d="M284 393h22M284 398h16" stroke="#8a6420" stroke-width="1.4"/>
+      <circle cx="310" cy="395" r="2.6" fill="#24385e"/>
+    </g>
+    <path d="M262 432L258 400C258 394 264 392 266 398L270 432Z" fill="url(#${p}steel)" stroke="#2a2e36" stroke-width="1.4"/>
+    <path d="M272 432L280 404C282 398 288 400 287 406L280 434Z" fill="url(#${p}steel)" stroke="#2a2e36" stroke-width="1.4"/>
+    <circle cx="270" cy="424" r="4" fill="#9aa2ae" stroke="#2a2e36" stroke-width="1.2"/>
+    <path d="M261 404v16" stroke="#fff" stroke-width="1.4" opacity=".7"/>
+  </g>
+  ${hand(p, 270, 428, { pose: 'hold', ink: INK, shade: SKIN.shade, flip: true, angle: 4 })}
+</g>
+
 `;
 }
 

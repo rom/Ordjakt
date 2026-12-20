@@ -162,20 +162,6 @@ ${groundShadow(p, 200, 506, 118, 13)}
   </g>
 </g>
 
-<g data-part="armR" data-pivot="262 312">
-  <!-- hand on the hip, an ace hidden in the glove -->
-  <path d="${limb(262, 312, 296, 392, 15, 12)}" fill="url(#${p}skin)" stroke="${INK}" stroke-width="2"/>
-  <path d="M286 348C300 352 306 368 304 392C298 402 284 404 278 396C278 380 276 364 270 354Z" fill="url(#${p}glove)" stroke="#000" stroke-width="1.6"/>
-  <path d="${limb(294, 394, 262, 430, 12, 10)}" fill="url(#${p}glove)" stroke="#000" stroke-width="1.6"/>
-  <path d="M296 360C300 370 300 382 298 390" stroke="#9a9aaa" stroke-width="2" opacity=".6" fill="none" stroke-linecap="round"/>
-  <path d="M272 352C280 346 294 346 302 352" stroke="#3a3a44" stroke-width="3" fill="none"/>
-  <g transform="rotate(-50 280 410)">
-    <rect x="272" y="398" width="16" height="22" rx="2" fill="url(#${p}card)" stroke="#6a6060" stroke-width=".6"/>
-    <text x="275" y="408" font-family="Georgia,serif" font-size="8" font-weight="bold" fill="#141418">A</text>
-  </g>
-  ${hand(p, 260, 430, { pose: 'hold', ink: '#000', shade: '#6a6a78', fill: `url(#${p}gloveR)`, flip: true, angle: 50, s: .95 })}
-</g>
-
 <g data-part="armL" data-pivot="138 312">
   <path d="${limb(138, 312, 112, 392, 15, 12)}" fill="url(#${p}skin)" stroke="${INK}" stroke-width="2"/>
   <path d="M112 348C98 352 94 368 96 392C102 402 116 404 122 396C122 380 124 364 130 354Z" fill="url(#${p}glove)" stroke="#000" stroke-width="1.6"/>
@@ -193,6 +179,20 @@ ${groundShadow(p, 200, 506, 118, 13)}
   ${hand(p, 150, 384, { pose: 'hold', ink: '#000', shade: '#6a6a78', fill: `url(#${p}gloveR)`, angle: -100, s: .95 })}
   <circle cx="158" cy="392" r="3.4" fill="url(#${p}emerald)" stroke="url(#${p}gold)" stroke-width="1.4"/>
 </g>
+<g data-part="armR" data-pivot="262 312">
+  <!-- hand on the hip, an ace hidden in the glove -->
+  <path d="${limb(262, 312, 296, 392, 15, 12)}" fill="url(#${p}skin)" stroke="${INK}" stroke-width="2"/>
+  <path d="M286 348C300 352 306 368 304 392C298 402 284 404 278 396C278 380 276 364 270 354Z" fill="url(#${p}glove)" stroke="#000" stroke-width="1.6"/>
+  <path d="${limb(294, 394, 262, 430, 12, 10)}" fill="url(#${p}glove)" stroke="#000" stroke-width="1.6"/>
+  <path d="M296 360C300 370 300 382 298 390" stroke="#9a9aaa" stroke-width="2" opacity=".6" fill="none" stroke-linecap="round"/>
+  <path d="M272 352C280 346 294 346 302 352" stroke="#3a3a44" stroke-width="3" fill="none"/>
+  <g transform="rotate(-50 280 410)">
+    <rect x="272" y="398" width="16" height="22" rx="2" fill="url(#${p}card)" stroke="#6a6060" stroke-width=".6"/>
+    <text x="275" y="408" font-family="Georgia,serif" font-size="8" font-weight="bold" fill="#141418">A</text>
+  </g>
+  ${hand(p, 260, 430, { pose: 'hold', ink: '#000', shade: '#6a6a78', fill: `url(#${p}gloveR)`, flip: true, angle: 50, s: .95 })}
+</g>
+
 `;
 }
 

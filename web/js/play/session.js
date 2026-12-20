@@ -54,7 +54,7 @@ class Match {
     ui();
     clear($('#stage')); clear($('#hud'));
     this.scenePromise = setScene(this.o.scene, this.o.boss ? 'tense' : 'calm');
-    music(this.o.level === 40 ? 'megaboss' : this.o.boss ? 'boss' : this.o.level ? 'level-' + this.o.level : 'level-' + (1 + this.rng.int(39)));
+    music(this.o.level ? 'level-' + this.o.level : this.o.boss ? 'boss' : 'level-' + (1 + this.rng.int(39)));
     this.buildHud();
     this.removeKeys = pushKeys((ev, action, letter) => this.onKey(ev, action, letter));
     this.dict = await loadDict(this.lang);
@@ -146,6 +146,8 @@ class Match {
     const emo = emotion || { good: 'surprised', bad: 'laugh', mine: 'smug', win: 'happy', lose: 'sad' }[kind];
     try {
       if (emo) this.opp.setEmotion?.(emo);
+      const gest = { win: 'cheer', lose: 'facepalm', mine: 'point', bad: 'shrug' }[kind];
+      if (gest && (kind === 'win' || kind === 'lose' || Math.random() < 0.35)) this.opp.gesture?.(gest)?.catch?.(() => {});
       if (this.st.bubbles) this.opp.say?.(t(key), 1800); else this.opp.talk?.(true), setTimeout(() => this.opp?.talk?.(false), 900);
       clearTimeout(this.emoTimer);
       this.emoTimer = setTimeout(() => this.opp?.setEmotion?.(this.o.boss ? 'smug' : 'neutral'), 2600);
@@ -282,8 +284,8 @@ class Match {
     this.cleanupGame();
     if (this.demo) { this.cleanup(); return this.o.onExit?.(); }
     if (won && this.campaign && this.o.level !== 40) { this.opp?.setEmotion?.('sad'); await playFilmSafe('victory'); }
-    if (won) { sfx('win'); app.scene?.setMood?.('victory'); this.opp?.setEmotion?.('sad'); }
-    else { sfx('lose'); app.scene?.setMood?.('defeat'); this.opp?.setEmotion?.('laugh'); }
+    if (won) { sfx('win'); music('victory', { then: 'menu' }); app.scene?.setMood?.('victory'); this.opp?.setEmotion?.('sad'); }
+    else { sfx('lose'); music('defeat', { then: 'menu' }); app.scene?.setMood?.('defeat'); this.opp?.setEmotion?.('laugh'); }
     const root = ui();
     const body = h('div.result.' + (won ? 'win' : 'lose'));
     let actions;

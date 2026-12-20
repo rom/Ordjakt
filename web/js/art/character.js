@@ -31,6 +31,7 @@
 //          `data-mouth` attribute (outline, clipPath copy) gets the same d
 //   teeth / tongue  data-unit="w" (mouth half width): translateY + opacity
 //   cheeks         opacity (blush)
+//   jaw    data-range="px": lower jaw / beak, drops by range*openness
 //   armL / armR  data-pivot="x y" (shoulder) rotate. armL is on the VIEWER's
 //          left. Arms hang down at rest; gestures rotate them.
 //   sway   data-pivot="x y" data-amp="deg" data-speed="rad/s" (tails, hair,
@@ -185,9 +186,10 @@ const EMO = {
   laugh: { mouth: 'laugh', lid: 1, low: 0.5, brow: -6, browY: -6, cheeks: 1, bounce: 1 },
 };
 // per mouth shape: teeth opacity / offset (mouth half-widths), tongue
+// [teeth opacity, teeth dy, tongue opacity, tongue dy, jaw drop 0..1]
 const MOUTH_INNER = {
-  neutral: [0, 0, 0, 0.4], happy: [1, 0.24, 0, 0.6], sad: [0, 0, 0, 0.3], open: [1, -0.14, 1, 0.72],
-  o: [0, 0, 0.7, 0.5], smug: [0, 0, 0, 0.3], angry: [1, 0.3, 0, 0.6], laugh: [1, 0.22, 1, 1.02],
+  neutral: [0, 0, 0, 0.4, 0], happy: [1, 0.24, 0, 0.6, 0.2], sad: [0, 0, 0, 0.3, 0], open: [1, -0.14, 1, 0.72, 1],
+  o: [0, 0, 0.7, 0.5, 0.75], smug: [0, 0, 0, 0.3, 0.05], angry: [1, 0.3, 0, 0.6, 0.35], laugh: [1, 0.22, 1, 1.02, 1],
 };
 
 // ── gestures: u (0..1) -> channels. a* = outward arm raise in degrees ─────
@@ -300,6 +302,7 @@ class Character {
     b.classList.remove('on');
     void b.offsetWidth; // restart pop transition
     b.classList.add('on');
+    this._fitBubble(b);
     this.talk(true);
     const talkMs = Math.min(dur - 200, 500 + str.length * 55);
     if (this._sayTalk) { clearTimeout(this._sayTalk); this.timers.delete(this._sayTalk); }
@@ -309,6 +312,27 @@ class Character {
       this._sayResolve = res;
       this._sayHide = this._later(() => { b.classList.remove('on'); this._sayResolve = null; res(); }, dur);
     });
+  }
+
+  /** Keeps the bubble inside the window: shifts it sideways and moves the
+   *  tail back over the head. */
+  _fitBubble(b) {
+    b.style.marginLeft = '0px';
+    if (b.dataset.tail == null) b.dataset.tail = b.style.getPropertyValue('--tail') || '50%';
+    b.style.setProperty('--tail', b.dataset.tail);
+    const w = b.offsetWidth;
+    if (!w) return;
+    const host = this.el.getBoundingClientRect();
+    const left = host.left + b.offsetLeft - w / 2;
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const pad = 8;
+    let shift = 0;
+    if (left < pad) shift = pad - left;
+    else if (left + w > vw - pad) shift = Math.max(pad - left, vw - pad - (left + w));
+    if (!shift) return;
+    b.style.marginLeft = shift + 'px';
+    const tail = parseFloat(b.dataset.tail) - (shift / w) * 100;
+    b.style.setProperty('--tail', Math.max(8, Math.min(92, tail)) + '%');
   }
 
   gesture(name) {
@@ -401,7 +425,7 @@ class Character {
     const km = this.talking ? kf : k;
     for (let i = 0; i < cur.length; i++) cur[i] = lerp(cur[i], tgt[i] ?? cur[i], km);
     const inn = MOUTH_INNER[shape] || MOUTH_INNER.neutral;
-    for (let i = 0; i < 4; i++) this.inner[i] = lerp(this.inner[i], inn[i], km);
+    for (let i = 0; i < 5; i++) this.inner[i] = lerp(this.inner[i], inn[i], km);
 
     // idle motion
     const idle = rm ? 0 : 1;
@@ -486,6 +510,10 @@ class Character {
       n.setAttribute('transform', `translate(0 ${(this.inner[3] * w).toFixed(2)})`);
       n.style.opacity = this.inner[2].toFixed(3);
     }
+    for (const n of this.P.jaw || []) {
+      const r = +n.getAttribute('data-range') || 12;
+      n.setAttribute('transform', `translate(0 ${(this.inner[4] * r).toFixed(2)})`);
+    }
     // sways
     for (const sw of this.sways) {
       const a = Math.sin(ph * sw.sp + sw.ph) * sw.amp * idle + (c.lean || 0) * -0.8 + (by ? by * -0.15 : 0);
@@ -523,6 +551,7 @@ export function portrait(id, size = 160, opts = {}) {
   for (const n of svg.querySelectorAll('[data-part="mouth"],[data-mouth]')) n.setAttribute('d', mouth);
   for (const n of svg.querySelectorAll('[data-part="teeth"]')) { n.setAttribute('transform', `translate(0 ${inner[1] * (+n.getAttribute('data-unit') || 20)})`); n.style.opacity = inner[0]; }
   for (const n of svg.querySelectorAll('[data-part="tongue"]')) n.style.opacity = 0;
+  for (const n of svg.querySelectorAll('[data-part="jaw"]')) n.setAttribute('transform', `translate(0 ${inner[4] * (+n.getAttribute('data-range') || 12)})`);
   for (const n of svg.querySelectorAll('[data-part="lidL"],[data-part="lidR"]')) {
     const [px, py] = pivotOf(n);
     n.setAttribute('transform', `translate(${px} ${py}) scale(1 0.18) translate(${-px} ${-py})`);

@@ -51,4 +51,4 @@ export function toast(text, kind = 'info', ms = 2600) {
 
 export function ui() { return clear($('#ui')); }
 export function sfx(name, opts) { try { app.audio?.sfx(name, opts); } catch { /* no audio */ } }
-export function music(id) { try { app.audio?.playMusic(id); } catch { /* no audio */ } }
+export function music(id, opts) { try { app.audio?.playMusic(id, opts); } catch { /* no audio */ } }
