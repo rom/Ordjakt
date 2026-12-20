@@ -340,3 +340,30 @@ kbd { display: inline-block; min-width: 1.8em; padding: 0.1em 0.45em; margin: 0 
 [hidden] { display: none !important; }
 .kb-host { width: min(100%, 42em); display: flex; justify-content: center; }
 .kb-host .osk { width: 100%; }
+
+/* Wordle: a glass panel behind the guess boards so the empty rows read on
+   every scene, and a light keyboard so that absent (dark) keys stand out. */
+.wd-board { padding: .5em; border-radius: 14px; background: rgba(18,14,28,.5); backdrop-filter: blur(4px); box-shadow: 0 8px 30px rgba(0,0,0,.35); box-sizing: content-box; }
+.kb-host .osk button:not(.correct):not(.present):not(.absent):not(.used) { background: #e6e0d4; color: #2a2238; }
+.osk button.absent, .osk button.used { background: #3a3a3c; color: #8d8d90; box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
+
+/* Phones in portrait: the HUD sides shrink instead of overflowing, the
+   tools become a row under the opponent badge, the opponent's figure gives
+   its space to the board and Wordle's opponent board becomes a strip. */
+.hud-bar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.hud-side { min-width: 0; }
+@media (max-aspect-ratio: 3/4) {
+  .hud-who b { max-width: 5.5em; }
+  .hud-side { padding-right: .5em; } .hud-side.opp { padding-left: .5em; }
+  .hud-avatar { width: 2.2em; height: 2.2em; }
+  .hud-tools { flex-direction: row; top: calc(3.6em + env(safe-area-inset-top)); bottom: auto; gap: .35em; }
+  .hud-tools .icon-btn { width: 2.3em; height: 2.3em; }
+  .play { padding-top: calc(6.4em + env(safe-area-inset-top)); }
+  .hud-opp-char { display: none; }
+  .wd-side { flex-direction: row; align-items: center; max-height: 11vh; }
+  .wd-side .wd-opp { width: auto !important; height: 100%; }
+  .wd-board { background: none; box-shadow: none; backdrop-filter: none; padding: 0; }
+  .gallows { width: min(26vh, 60vw); }
+}
+.hm-side .answer-row:empty { opacity: 0; }
+.answer-row:empty::before { content: attr(data-placeholder); opacity: .6; font-weight: 400; letter-spacing: 0; font-size: .7em; }

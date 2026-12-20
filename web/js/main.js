@@ -5,7 +5,7 @@ import { $ } from './dom.js';
 import { Store } from './store.js';
 import { loadLanguages, setLanguage, detectLanguage, t, getLanguage } from './i18n.js';
 import { installKeys, pushKeys, setBindings } from './input.js';
-import { showTitle, applySettings, playFilmSafe, showHelp, showCampaign, showQuickPlay, showSettings, showTop10 } from './ui.js';
+import { showTitle, applySettings, playFilmSafe, showHelp, showCampaign, showQuickPlay, showSettings, showTop10, briefing } from './ui.js';
 import { framed, onLauncherMessage } from './arcade.js';
 
 const bootMsg = (s) => { const el = $('#boot .boot-msg'); if (el) el.textContent = s; };
@@ -77,6 +77,12 @@ async function openScreen(screen, params) {
       scene: params.get('scene') || 'cafe', view: params.get('view') || app.store.settings.view, need: 1, rounds: [{ game, rules }],
       seed: params.get('seed') ? +params.get('seed') : undefined, onExit: () => showTitle(),
     });
+  }
+  if (screen === 'briefing') {
+    const { newRun } = await import('./campaign.js');
+    const n = Math.max(1, Math.min(40, +params.get('n') || 1));
+    app.store.progress.run ??= newRun(app.store.settings.difficulty, n);
+    return briefing(n);
   }
   if (screen === 'level') {
     const { LEVELS, newRun } = await import('./campaign.js');

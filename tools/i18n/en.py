@@ -151,7 +151,7 @@ S.update({
 "wd.notWord": "Not in the word list", "wd.short": "Not enough letters", "wd.hard": "Use the hints you found: {hint}", "wd.solved": "Solved in {n}!", "wd.answer": "The word was {word}",
 "wd.oppSolved": "{name} solved it in {n}.", "wd.oppFailed": "{name} didn't solve it.", "wd.enter": "Enter", "wd.del": "⌫",
 "bg.found": "{word} +{n}", "bg.already": "Already found", "bg.tooShort": "Too short", "bg.notWord": "Not a word", "bg.yourWords": "Your words", "bg.oppWords": "{name}'s words",
-"bg.missed": "Best words you missed", "bg.shake": "Shake!",
+"bg.missed": "Best words you missed", "bg.shake": "Shake!", "bg.prompt": "Drag across the dice or type a word",
 "cd.vowel": "Vowel", "cd.consonant": "Consonant", "cd.go": "Start the clock", "cd.yourWord": "Your word", "cd.submit": "Declare", "cd.clear": "Clear",
 "cd.letters": "Use only the given letters.", "cd.notWord": "Not in the dictionary.", "cd.oppWord": "{name}: {word}", "cd.none": "No word", "cd.best": "Best possible: {words}",
 "cd.pickHint": "Pick {n} letters: at least {v} vowels and {c} consonants.", "cd.conundrumHint": "Find the nine-letter word!",

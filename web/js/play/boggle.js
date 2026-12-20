@@ -21,7 +21,7 @@ export async function createRound(ctx) {
   const mine = h('div.wordlist');
   const theirs = h('div.wordlist');
   side.append(h('h4', null, t('bg.yourWords')), mine, h('h4', null, t('bg.oppWords', { name: ctx.opponentName })), theirs);
-  const current = h('div.answer-row', null, '');
+  const current = h('div.answer-row', { 'data-placeholder': t('bg.prompt') }, '');
   ctx.root.append(h('div.play-top', null, current), h('div.play-main', null, boardHost, side), h('div.play-bottom'));
   const view = makeView(ctx, boardHost, {
     rows: N, cols: N, kind: 'dice', adjacent: true,

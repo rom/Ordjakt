@@ -164,7 +164,8 @@ screen, with `-demo` on the command line (kiosk / attract mode) or with
 | `?nointro` | skip the intro film |
 | `?screen=campaign` | open a screen directly: `campaign`, `quick`, `settings`, `help`, `top10` |
 | `?screen=film&id=intro` | play a film: `intro`, `chapter2`–`chapter4`, `boss10`, `boss20`, `boss30`, `boss40`, `victory`, `finale` |
-| `?screen=level&n=10` | open the briefing of a campaign level |
+| `?screen=briefing&n=10` | open the briefing of a campaign level |
+| `?screen=level&n=10` | play a campaign level directly |
 | `?screen=play&game=wordle&rules=six&difficulty=hard&opponent=bea&scene=cafe&view=3d&seed=7` | start a quick match directly |
 
 ## Arcade launcher

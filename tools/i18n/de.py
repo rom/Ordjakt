@@ -149,7 +149,7 @@ S.update({
 "wd.notWord": "Nicht in der Wortliste", "wd.short": "Nicht genug Buchstaben", "wd.hard": "Verwende die gefundenen Hinweise: {hint}", "wd.solved": "Gelöst in {n}!", "wd.answer": "Das Wort war {word}",
 "wd.oppSolved": "{name} hat es in {n} gelöst.", "wd.oppFailed": "{name} hat es nicht gelöst.", "wd.enter": "Enter", "wd.del": "⌫",
 "bg.found": "{word} +{n}", "bg.already": "Schon gefunden", "bg.tooShort": "Zu kurz", "bg.notWord": "Kein Wort", "bg.yourWords": "Deine Wörter", "bg.oppWords": "Wörter von {name}",
-"bg.missed": "Die besten Wörter, die du verpasst hast", "bg.shake": "Schütteln!",
+"bg.missed": "Die besten Wörter, die du verpasst hast", "bg.shake": "Schütteln!", "bg.prompt": "Über die Würfel ziehen oder ein Wort tippen",
 "cd.vowel": "Vokal", "cd.consonant": "Konsonant", "cd.go": "Uhr starten", "cd.yourWord": "Dein Wort", "cd.submit": "Ansagen", "cd.clear": "Leeren",
 "cd.letters": "Verwende nur die vorgegebenen Buchstaben.", "cd.notWord": "Nicht im Wörterbuch.", "cd.oppWord": "{name}: {word}", "cd.none": "Kein Wort", "cd.best": "Bestmöglich: {words}",
 "cd.pickHint": "Wähle {n} Buchstaben: mindestens {v} Vokale und {c} Konsonanten.", "cd.conundrumHint": "Finde das Wort mit neun Buchstaben!",

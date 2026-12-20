@@ -149,7 +149,7 @@ S.update({
 "wd.notWord": "Finns inte i ordlistan", "wd.short": "För få bokstäver", "wd.hard": "Använd ledtrådarna du hittat: {hint}", "wd.solved": "Löst på {n}!", "wd.answer": "Ordet var {word}",
 "wd.oppSolved": "{name} löste det på {n}.", "wd.oppFailed": "{name} lyckades inte lösa det.", "wd.enter": "Enter", "wd.del": "⌫",
 "bg.found": "{word} +{n}", "bg.already": "Redan hittat", "bg.tooShort": "För kort", "bg.notWord": "Inget ord", "bg.yourWords": "Dina ord", "bg.oppWords": "{name}s ord",
-"bg.missed": "Bästa orden du missade", "bg.shake": "Skaka!",
+"bg.missed": "Bästa orden du missade", "bg.shake": "Skaka!", "bg.prompt": "Dra över tärningarna eller skriv ett ord",
 "cd.vowel": "Vokal", "cd.consonant": "Konsonant", "cd.go": "Starta klockan", "cd.yourWord": "Ditt ord", "cd.submit": "Lämna in", "cd.clear": "Rensa",
 "cd.letters": "Använd bara de givna bokstäverna.", "cd.notWord": "Finns inte i ordlistan.", "cd.oppWord": "{name}: {word}", "cd.none": "Inget ord", "cd.best": "Bästa möjliga: {words}",
 "cd.pickHint": "Välj {n} bokstäver: minst {v} vokaler och {c} konsonanter.", "cd.conundrumHint": "Hitta ordet på nio bokstäver!",
