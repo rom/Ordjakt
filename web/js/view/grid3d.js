@@ -132,7 +132,8 @@ let colorCtx = null;
 function cssColor(str) {
   if (!colorCtx) colorCtx = makeCanvas(1, 1).getContext('2d');
   colorCtx.fillStyle = '#000'; colorCtx.fillStyle = String(str);
-  return new THREE.Color(colorCtx.fillStyle);
+  // the canvas normalises to #rrggbb or rgba(r, g, b, a); THREE.Color takes no alpha
+  return new THREE.Color(colorCtx.fillStyle.replace(/^rgba\(([^,]+),([^,]+),([^,]+),[^)]*\)$/, 'rgb($1,$2,$3)'));
 }
 const rgbStr = (hex) => { const p = parseInt(hex.slice(1), 16); return `${(p >> 16) & 255},${(p >> 8) & 255},${p & 255}`; };
 
