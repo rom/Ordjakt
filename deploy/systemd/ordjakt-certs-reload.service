@@ -1,0 +1,6 @@
+[Unit]
+Description=Reload the Ordjakt TLS certificate
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload ordjakt.service

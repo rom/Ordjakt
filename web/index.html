@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Ordjakt: word games in English, Swedish, German and Italian: a Scrabble-style board game, word guessing, letter grids, longest word, hangman, word search and crosswords, with a 40-level campaign, bosses and 2D/3D boards.">
+<meta name="theme-color" content="#1b1410">
+<meta name="color-scheme" content="dark">
+<title>Ordjakt</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/fredoka-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/board.css">
+<link rel="stylesheet" href="css/scenes.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div id="app">
+  <div id="scene" aria-hidden="true"></div>
+  <div id="stage"></div>
+  <div id="hud"></div>
+  <div id="ui"></div>
+  <div id="film"></div>
+  <div id="toasts" aria-live="polite"></div>
+</div>
+<div id="boot" aria-hidden="true">
+  <div class="boot-tiles"><b>O</b><b>R</b><b>D</b><b>J</b><b>A</b><b>K</b><b>T</b></div>
+  <div class="boot-bar"><i></i></div>
+  <div class="boot-msg"></div>
+</div>
+<noscript><p class="noscript">Ordjakt needs JavaScript.</p></noscript>
+</body>
+</html>

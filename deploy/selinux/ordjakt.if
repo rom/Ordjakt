@@ -1,0 +1,16 @@
+## <summary>Ordjakt game server.</summary>
+
+########################################
+## <summary>
+##	Read the Ordjakt configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`ordjakt_read_config',`
+	gen_require(`
+		type ordjakt_etc_t;
+	')
+	read_files_pattern($1, ordjakt_etc_t, ordjakt_etc_t)
+')

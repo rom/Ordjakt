@@ -1,0 +1,408 @@
+/* Ordjakt board view (2D) + rack.  Colours come from CSS custom properties
+   set by js/themes.js (applyTheme).  Every size is derived from --c (cell
+   size in px, computed by js/view/grid.js from the container), so the board
+   is crisp on 320 px phones and on 4K TVs alike. */
+
+.ogv {
+  --c: 40px; --gap: 2px; --fr: 16px;
+  position: relative; width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: var(--og-font-tile);
+  outline: none;
+}
+.ogv:focus-visible .ogv-frame { outline: calc(var(--c) * .08) solid var(--og-accent); outline-offset: calc(var(--c) * .1); }
+.ogv-stage { position: relative; }
+.ogv-frame { position: relative; box-sizing: content-box; }
+.ogv-grid { display: grid; position: relative; }
+.ogc { position: relative; box-sizing: border-box; contain: layout style; }
+.ogc [hidden], .ogv [hidden] { display: none !important; }
+
+.ogt {
+  position: absolute; inset: 0; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  transform-origin: 50% 50%; backface-visibility: hidden; will-change: transform;
+}
+.ogt-l {
+  font-weight: 800; font-size: calc(var(--c) * .6); line-height: 1;
+  letter-spacing: -.02em; transform: translateY(-2%);
+}
+.ogt-l.multi { font-size: calc(var(--c) * .42); letter-spacing: -.04em; }
+.ogt-v {
+  position: absolute; right: 9%; bottom: 7%; font-size: calc(var(--c) * .23);
+  font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.ogc-sub {
+  position: absolute; left: 6%; top: 3%; font-size: calc(var(--c) * .26); line-height: 1;
+  font-weight: 600; font-family: var(--og-font-paper); z-index: 2; pointer-events: none;
+}
+.ogv-strokes { position: absolute; pointer-events: none; overflow: visible; z-index: 3; }
+.ogv-live { z-index: 4; }
+.og-stroke.live { filter: drop-shadow(0 0 calc(var(--c) * .08) var(--og-accent)); }
+.ogv-sheen {
+  position: absolute; pointer-events: none; opacity: 0; z-index: 5; border-radius: calc(var(--c) * .2);
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.0) 38%, rgba(255,255,255,.75) 50%, rgba(255,255,255,0) 62%, transparent 70%) no-repeat;
+  background-size: 60% 100%; mix-blend-mode: screen;
+}
+.ogv-cursor {
+  position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; box-sizing: border-box;
+  border-radius: calc(var(--c) * .16);
+  border: calc(var(--c) * .07) solid var(--og-s-cursor);
+  box-shadow: 0 0 calc(var(--c) * .25) var(--og-s-cursor), inset 0 0 calc(var(--c) * .15) var(--og-s-cursor);
+  transition: transform .12s cubic-bezier(.3,.8,.4,1);
+  animation: og-cursor 1.4s ease-in-out infinite;
+}
+.ogv-cursor.dir-across::after, .ogv-cursor.dir-down::after {
+  content: ''; position: absolute; width: 0; height: 0;
+  border: calc(var(--c) * .14) solid transparent;
+}
+.ogv-cursor.dir-across::after { right: calc(var(--c) * -.3); top: calc(50% - var(--c) * .14); border-left-color: var(--og-s-cursor); }
+.ogv-cursor.dir-down::after { bottom: calc(var(--c) * -.3); left: calc(50% - var(--c) * .14); border-top-color: var(--og-s-cursor); }
+@keyframes og-cursor { 50% { opacity: .55; } }
+
+/* ------------------------------------------------------------------ board */
+.k-board .ogv-frame {
+  border-radius: calc(var(--fr) * .55);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 28%, rgba(0,0,0,0) 70%, rgba(0,0,0,.22)),
+    repeating-linear-gradient(91deg, rgba(0,0,0,.07) 0 1px, transparent 1px 5px, rgba(255,255,255,.05) 5px 6px, transparent 6px 11px, rgba(0,0,0,.05) 11px 13px, transparent 13px 21px),
+    repeating-linear-gradient(1deg, rgba(0,0,0,.05) 0 2px, transparent 2px 9px, rgba(255,255,255,.04) 9px 10px, transparent 10px 17px),
+    radial-gradient(120% 60% at 30% 20%, var(--og-frame-hi), var(--og-frame) 55%, var(--og-frame-lo));
+  box-shadow:
+    inset 0 calc(var(--c) * .04) calc(var(--c) * .02) rgba(255,255,255,.28),
+    inset 0 calc(var(--c) * -.06) calc(var(--c) * .05) rgba(0,0,0,.35),
+    0 calc(var(--c) * .12) calc(var(--c) * .1) rgba(0,0,0,.25),
+    0 calc(var(--c) * .45) calc(var(--c) * 1.1) rgba(0,0,0,.45);
+}
+.k-board .ogv-grid {
+  background: var(--og-line);
+  border-radius: calc(var(--c) * .06);
+  box-shadow: 0 0 0 calc(var(--gap) * 1.5) var(--og-line), inset 0 0 calc(var(--c) * .3) rgba(0,0,0,.25),
+    0 0 0 calc(var(--gap) * 1.5 + 1px) rgba(0,0,0,.35), 0 calc(var(--c) * -.03) 0 calc(var(--gap) * 1.5 + 1px) rgba(0,0,0,.25);
+}
+.k-board .ogc {
+  border-radius: calc(var(--c) * var(--og-cell-radius));
+  background:
+    radial-gradient(130% 90% at 50% 0%, rgba(255,255,255,.12), rgba(255,255,255,0) 60%),
+    linear-gradient(180deg, var(--og-cell), var(--og-cell2));
+  box-shadow: inset 0 calc(var(--c) * .05) calc(var(--c) * .07) rgba(0,0,0,.2), inset 0 calc(var(--c) * -.02) 0 rgba(255,255,255,.18);
+}
+.k-board .ogc[class*=" p-"] {
+  background:
+    radial-gradient(120% 90% at 35% 10%, rgba(255,255,255,.28), rgba(255,255,255,0) 55%),
+    linear-gradient(180deg, transparent, rgba(0,0,0,.12)),
+    var(--pf);
+  box-shadow: inset 0 calc(var(--c) * .05) calc(var(--c) * .08) rgba(0,0,0,.28), inset 0 0 0 1px rgba(0,0,0,.08);
+}
+.k-board .p-TW { --pf: var(--og-p-TW); --pl: var(--og-p-TW-l); }
+.k-board .p-DW { --pf: var(--og-p-DW); --pl: var(--og-p-DW-l); }
+.k-board .p-TL { --pf: var(--og-p-TL); --pl: var(--og-p-TL-l); }
+.k-board .p-DL { --pf: var(--og-p-DL); --pl: var(--og-p-DL-l); }
+.k-board .p-QW { --pf: var(--og-p-QW); --pl: var(--og-p-QW-l); }
+.k-board .p-QL { --pf: var(--og-p-QL); --pl: var(--og-p-QL-l); }
+.k-board .p-ST { --pf: var(--og-p-ST); --pl: var(--og-p-ST-l); }
+.ogc-prem {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--pl, var(--og-text)); font-family: var(--og-font-ui); font-weight: 800;
+  font-size: calc(var(--c) * .29); letter-spacing: .02em; line-height: 1; text-align: center;
+  text-shadow: 0 1px 0 rgba(0,0,0,.18); white-space: nowrap; overflow: hidden;
+}
+.k-board .p-ST .ogc-prem { font-size: calc(var(--c) * .62); text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+
+/* The tile: a bevelled block with an edge (thickness) and a soft drop shadow. */
+.k-board .ogt, .k-keys .ogt.tile3d, .ogr-tile {
+  --tf: var(--og-tile-face); --tf2: var(--og-tile-face2); --te: var(--og-tile-edge);
+  inset: 3% 4% 9% 4%;
+  border-radius: calc(var(--c) * var(--og-tile-radius));
+  color: var(--og-tile-letter);
+  background:
+    radial-gradient(140% 80% at 25% -10%, rgba(255,255,255, var(--og-tile-gloss)), rgba(255,255,255,0) 55%),
+    linear-gradient(165deg, color-mix(in srgb, var(--tf) 80%, #fff) 0%, var(--tf) 38%, var(--tf2) 100%);
+  box-shadow:
+    inset 0 calc(var(--c) * .035) calc(var(--c) * .02) rgba(255,255,255,.75),
+    inset calc(var(--c) * .03) 0 calc(var(--c) * .03) rgba(255,255,255,.25),
+    inset 0 calc(var(--c) * -.05) calc(var(--c) * .05) rgba(0,0,0,.14),
+    inset 0 0 0 1px rgba(0,0,0,.07),
+    0 calc(var(--c) * .055) 0 0 var(--te),
+    0 calc(var(--c) * .06) 0 1px rgba(0,0,0,.22),
+    0 calc(var(--c) * .1) calc(var(--c) * .12) rgba(0,0,0,.38);
+}
+.k-board .ogt-l, .ogr-tile .ogt-l {
+  text-shadow: 0 calc(var(--c) * .015) 0 rgba(255,255,255,.55), 0 calc(var(--c) * -.01) 0 rgba(0,0,0,.12);
+}
+.k-board .ogt-l { transform: translate(-4%, -4%); }
+.k-board .ogt-v, .ogr-tile .ogt-v { color: var(--og-tile-value); }
+.k-board .is-blank .ogt-l { opacity: .62; font-style: italic; }
+.k-board .o-0 .ogt::after, .k-board .o-1 .ogt::after {
+  content: ''; position: absolute; left: 18%; right: 18%; bottom: 5%; height: 7%; border-radius: 99px;
+  background: var(--og-s-owner0); opacity: .85; box-shadow: 0 0 calc(var(--c) * .08) var(--og-s-owner0);
+}
+.k-board .o-1 .ogt::after { background: var(--og-s-owner1); box-shadow: 0 0 calc(var(--c) * .08) var(--og-s-owner1); }
+/* tile states */
+.k-board .s-pending .ogt { --tf: color-mix(in srgb, var(--og-s-pending) 60%, var(--og-tile-face)); box-shadow: 0 0 0 calc(var(--c) * .05) var(--og-accent), 0 calc(var(--c) * .055) 0 0 var(--te), 0 calc(var(--c) * .14) calc(var(--c) * .2) rgba(0,0,0,.4), inset 0 calc(var(--c) * .035) calc(var(--c) * .02) rgba(255,255,255,.75); transform: translateY(-5%); }
+.k-board .s-selected .ogt { transform: translateY(-9%) scale(1.04); box-shadow: 0 0 0 calc(var(--c) * .06) var(--og-s-selected), 0 0 calc(var(--c) * .3) var(--og-s-selected), 0 calc(var(--c) * .055) 0 0 var(--te), 0 calc(var(--c) * .2) calc(var(--c) * .25) rgba(0,0,0,.4); }
+.k-board .s-bad .ogt { --tf: color-mix(in srgb, var(--og-s-bad) 35%, var(--og-tile-face)); box-shadow: 0 0 0 calc(var(--c) * .06) var(--og-s-bad), 0 calc(var(--c) * .055) 0 0 var(--te), 0 calc(var(--c) * .1) calc(var(--c) * .12) rgba(0,0,0,.38); }
+.k-board .s-found .ogt, .k-board .s-correct .ogt { --tf: color-mix(in srgb, var(--og-s-found) 38%, var(--og-tile-face)); box-shadow: 0 0 0 calc(var(--c) * .05) var(--og-s-found), 0 calc(var(--c) * .055) 0 0 var(--te), 0 calc(var(--c) * .1) calc(var(--c) * .12) rgba(0,0,0,.38); }
+.k-board .s-present .ogt { --tf: var(--og-s-present); --tf2: var(--og-s-present-edge); color: var(--og-state-letter); }
+.k-board .s-absent .ogt { --tf: var(--og-s-absent); --tf2: var(--og-s-absent-edge); color: var(--og-state-letter); }
+.k-board .s-hint .ogt { opacity: .7; box-shadow: 0 0 0 calc(var(--c) * .05) var(--og-s-hint), 0 0 calc(var(--c) * .3) var(--og-s-hint); }
+.k-board .ogc.s-selected:not(.has-l)::after, .k-board .ogc.s-hint:not(.has-l)::after,
+.k-board .ogc.s-bad:not(.has-l)::after, .k-board .ogc.s-cursor:not(.has-l)::after, .k-board .ogc.in-path::after {
+  content: ''; position: absolute; inset: 6%; border-radius: inherit; pointer-events: none;
+  background: color-mix(in srgb, var(--sc, var(--og-s-selected)) 45%, transparent);
+  box-shadow: inset 0 0 0 calc(var(--c) * .05) var(--sc, var(--og-s-selected));
+}
+.k-board .ogc.s-hint { --sc: var(--og-s-hint); }
+.k-board .ogc.s-bad { --sc: var(--og-s-bad); }
+.k-board .ogc.s-cursor { --sc: var(--og-s-cursor); }
+
+/* ------------------------------------------------------------------- dice */
+.k-dice .ogv-frame {
+  border-radius: calc(var(--c) * .42);
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgba(255,255,255,.22), rgba(255,255,255,0) 50%),
+    linear-gradient(180deg, var(--og-frame-hi), var(--og-frame) 45%, var(--og-frame-lo));
+  box-shadow:
+    inset 0 calc(var(--c) * .05) calc(var(--c) * .03) rgba(255,255,255,.3),
+    inset 0 calc(var(--c) * -.08) calc(var(--c) * .08) rgba(0,0,0,.35),
+    0 calc(var(--c) * .15) calc(var(--c) * .1) rgba(0,0,0,.25),
+    0 calc(var(--c) * .4) calc(var(--c) * .9) rgba(0,0,0,.45);
+}
+.k-dice .ogc {
+  border-radius: calc(var(--c) * .26);
+  background: radial-gradient(90% 90% at 50% 40%, rgba(0,0,0,.42), rgba(0,0,0,.2) 70%, rgba(0,0,0,.1));
+  box-shadow: inset 0 calc(var(--c) * .07) calc(var(--c) * .1) rgba(0,0,0,.55), 0 calc(var(--c) * .02) 0 rgba(255,255,255,.22);
+}
+.k-dice .ogt {
+  --tf: var(--og-tile-face); --tf2: var(--og-tile-face2);
+  inset: 4% 4% 8% 4%;
+  border-radius: calc(var(--c) * .24);
+  color: var(--og-tile-letter);
+  transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--rot, 0deg));
+  background:
+    radial-gradient(70% 55% at 50% 45%, color-mix(in srgb, var(--tf) 92%, #fff) 0%, var(--tf) 60%, transparent 61%),
+    radial-gradient(110% 110% at 30% 20%, color-mix(in srgb, var(--tf) 70%, #fff), var(--tf) 45%, var(--tf2));
+  box-shadow:
+    inset 0 calc(var(--c) * .05) calc(var(--c) * .03) rgba(255,255,255,.85),
+    inset 0 calc(var(--c) * -.08) calc(var(--c) * .08) rgba(0,0,0,.18),
+    inset calc(var(--c) * -.05) 0 calc(var(--c) * .07) rgba(0,0,0,.08),
+    0 calc(var(--c) * .07) 0 0 color-mix(in srgb, var(--tf2) 75%, #000),
+    0 calc(var(--c) * .12) calc(var(--c) * .12) rgba(0,0,0,.45);
+  transition: transform .18s ease, filter .18s ease;
+}
+.k-dice .ogt-l { font-size: calc(var(--c) * .56); text-shadow: 0 calc(var(--c) * .015) 0 rgba(255,255,255,.7); }
+.k-dice .ogt-l.ul { text-decoration: underline; text-decoration-thickness: calc(var(--c) * .045); text-underline-offset: calc(var(--c) * .06); }
+.k-dice .ogt-v { right: 12%; bottom: 10%; color: var(--og-tile-value); }
+.k-dice .s-selected .ogt, .k-dice .in-path .ogt {
+  --tf: var(--og-s-selected); --tf2: var(--og-s-selected-edge);
+  transform: translate(var(--dx, 0), calc(var(--dy, 0) - 6%)) rotate(var(--rot, 0deg)) scale(1.05);
+  box-shadow: 0 0 0 calc(var(--c) * .05) var(--og-s-selected), 0 0 calc(var(--c) * .35) var(--og-s-selected), 0 calc(var(--c) * .14) calc(var(--c) * .14) rgba(0,0,0,.45), inset 0 calc(var(--c) * .05) calc(var(--c) * .03) rgba(255,255,255,.8);
+  color: color-mix(in srgb, var(--og-tile-letter) 85%, #000);
+}
+.k-dice .s-found .ogt, .k-dice .s-correct .ogt { --tf: var(--og-s-found); --tf2: var(--og-s-found-edge); color: var(--og-state-letter); }
+.k-dice .s-bad .ogt { --tf: var(--og-s-bad); --tf2: var(--og-s-bad-edge); color: #fff; }
+.k-dice .s-hint .ogt { --tf: var(--og-s-hint); --tf2: var(--og-s-hint-edge); }
+.k-dice .s-absent .ogt { filter: saturate(.3) brightness(.75); }
+
+/* ------------------------------------------------------------------ paper */
+.k-paper .ogv-frame {
+  background-color: #fbf8f0;
+  background-image:
+    radial-gradient(rgba(0,0,0,.07) 0.7px, transparent 1px),
+    linear-gradient(170deg, rgba(255,255,255,.6), rgba(0,0,0,.03) 60%, rgba(0,0,0,.07));
+  background-size: 4px 4px, 100% 100%;
+  box-shadow: 0 1px 1px rgba(0,0,0,.15), 0 calc(var(--c) * .2) calc(var(--c) * .5) rgba(0,0,0,.35), 0 calc(var(--c) * .05) calc(var(--c) * .1) rgba(0,0,0,.2);
+  transform: rotate(-.4deg);
+  border-radius: 2px;
+}
+.th-newsprint.k-paper .ogv-frame, .th-classic.k-paper .ogv-frame { background-color: #f4f0e4; }
+.og-dark.k-paper .ogv-frame { background-color: var(--og-cell); background-image: radial-gradient(rgba(255,255,255,.05) 0.7px, transparent 1px); }
+.k-paper .ogv-grid { background: #1b1b1b; box-shadow: 0 0 0 calc(var(--gap) * 1.6) #1b1b1b; }
+.og-dark.k-paper .ogv-grid { background: var(--og-line); box-shadow: 0 0 0 calc(var(--gap) * 1.6) var(--og-line); }
+.k-paper .ogc { background: #fffdf8; color: #161616; }
+.og-dark.k-paper .ogc { background: var(--og-cell2); color: var(--og-text); }
+.k-paper .ogt { color: inherit; }
+.k-paper .ogt-l { font-family: var(--og-font-paper); font-weight: 600; font-size: calc(var(--c) * .58); transform: translateY(6%); }
+.k-paper .ogc.s-block { background: #151515 linear-gradient(135deg, rgba(255,255,255,.06), rgba(0,0,0,0)); }
+.og-dark.k-paper .ogc.s-block { background: var(--og-s-block); }
+.k-paper .ogc.s-selected { background: color-mix(in srgb, var(--og-s-selected) 55%, #fff); }
+.k-paper .ogc.s-cursor { background: color-mix(in srgb, var(--og-s-selected) 90%, #fff); }
+.k-paper .ogc.s-hint { background: color-mix(in srgb, var(--og-s-hint) 45%, #fff); }
+.k-paper .ogc.s-found .ogt-l { opacity: .55; }
+.k-paper .ogc.s-correct { color: var(--og-s-correct); }
+.k-paper .ogc.s-bad { color: var(--og-s-bad); }
+.k-paper .ogc.s-pending { color: #3a5fa8; }
+.k-paper .ogc.in-path { background: color-mix(in srgb, var(--og-accent) 25%, #fff); }
+
+/* ------------------------------------------------------------------- keys */
+.k-keys .ogc {
+  border-radius: calc(var(--c) * .07);
+  box-shadow: inset 0 0 0 max(2px, calc(var(--c) * .04)) color-mix(in srgb, var(--og-text) 22%, transparent);
+  background: color-mix(in srgb, var(--og-panel) 40%, transparent);
+}
+.k-keys .ogt {
+  border-radius: calc(var(--c) * .07);
+  color: var(--og-text);
+  box-shadow: inset 0 0 0 max(2px, calc(var(--c) * .04)) color-mix(in srgb, var(--og-text) 55%, transparent);
+  background: color-mix(in srgb, var(--og-panel) 70%, transparent);
+}
+.k-keys .ogt-l { font-family: var(--og-font-ui); font-size: calc(var(--c) * .56); font-weight: 800; transform: none; }
+.k-keys .ogt-v { display: none; }
+.k-keys .s-correct .ogt, .k-keys .s-present .ogt, .k-keys .s-absent .ogt, .k-keys .s-bad .ogt, .k-keys .s-found .ogt {
+  color: var(--og-state-letter);
+  background: radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,.22), rgba(255,255,255,0) 60%), var(--kc);
+  box-shadow: inset 0 calc(var(--c) * -.05) 0 var(--kce), 0 calc(var(--c) * .05) calc(var(--c) * .1) rgba(0,0,0,.25);
+  text-shadow: 0 1px 1px rgba(0,0,0,.25);
+}
+.k-keys .s-correct .ogt { --kc: var(--og-s-correct); --kce: var(--og-s-correct-edge); }
+.k-keys .s-present .ogt { --kc: var(--og-s-present); --kce: var(--og-s-present-edge); }
+.k-keys .s-absent .ogt { --kc: var(--og-s-absent); --kce: var(--og-s-absent-edge); }
+.k-keys .s-bad .ogt { --kc: var(--og-s-bad); --kce: var(--og-s-bad-edge); }
+.k-keys .s-found .ogt { --kc: var(--og-s-found); --kce: var(--og-s-found-edge); }
+.k-keys .s-hint .ogt { box-shadow: inset 0 0 0 max(2px, calc(var(--c) * .05)) var(--og-s-hint); color: var(--og-s-hint); }
+.k-keys .s-selected .ogt, .k-keys .ogc.s-selected { box-shadow: inset 0 0 0 max(2px, calc(var(--c) * .06)) var(--og-s-selected); }
+.k-keys .s-pending .ogt { box-shadow: inset 0 0 0 max(2px, calc(var(--c) * .05)) var(--og-accent); }
+.k-keys .ogc.s-cursor { box-shadow: inset 0 0 0 max(2px, calc(var(--c) * .06)) var(--og-s-cursor); }
+
+/* ------------------------------------------------- theme-specific details */
+.th-feud.k-board .ogv-frame {
+  background: radial-gradient(120% 70% at 30% 0%, #3a4a5c, #222d39 55%, #161e27);
+  border-radius: calc(var(--c) * .35);
+}
+.th-feud.k-board .ogv-grid { background: transparent; box-shadow: none; }
+.th-feud.k-board .ogc { box-shadow: inset 0 calc(var(--c) * .04) calc(var(--c) * .06) rgba(0,0,0,.35), inset 0 calc(var(--c) * -.02) 0 rgba(255,255,255,.06); }
+.th-feud .ogc-prem { text-shadow: 0 1px 2px rgba(0,0,0,.35); font-family: var(--og-font-tile); }
+
+.th-neon .ogv-frame { background: radial-gradient(120% 70% at 50% 0%, #1d1250, #0a0824 60%, #050414) !important;
+  box-shadow: 0 0 0 calc(var(--c) * .05) var(--og-glow), 0 0 calc(var(--c) * .6) color-mix(in srgb, var(--og-glow) 70%, transparent), inset 0 0 calc(var(--c) * .8) color-mix(in srgb, var(--og-glow) 35%, transparent) !important; }
+.th-neon.k-board .ogv-grid { background: transparent; box-shadow: none; }
+.th-neon.k-board .ogc { background: var(--og-cell); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--og-glow) 35%, transparent); }
+.th-neon.k-board .ogc[class*=" p-"] { background: color-mix(in srgb, var(--pf) 14%, #0b0820); box-shadow: inset 0 0 0 calc(var(--c) * .035) var(--pf), inset 0 0 calc(var(--c) * .3) color-mix(in srgb, var(--pf) 55%, transparent), 0 0 calc(var(--c) * .2) color-mix(in srgb, var(--pf) 60%, transparent); }
+.th-neon .ogc-prem { color: var(--pf); text-shadow: 0 0 calc(var(--c) * .12) var(--pf); }
+.th-neon.k-board .ogt, .th-neon.k-dice .ogt, .th-neon .ogr-tile {
+  background: linear-gradient(160deg, #231a5a, #120d34);
+  box-shadow: inset 0 0 0 calc(var(--c) * .04) var(--og-tile-glow), 0 0 calc(var(--c) * .25) color-mix(in srgb, var(--og-tile-glow) 75%, transparent), inset 0 0 calc(var(--c) * .25) color-mix(in srgb, var(--og-tile-glow) 40%, transparent), 0 calc(var(--c) * .1) calc(var(--c) * .15) rgba(0,0,0,.6);
+}
+.th-neon .ogt-l { color: var(--og-tile-letter); text-shadow: 0 0 calc(var(--c) * .08) var(--og-tile-glow), 0 0 calc(var(--c) * .2) var(--og-tile-glow) !important; }
+.th-neon .ogt-v { color: var(--og-tile-value); text-shadow: 0 0 calc(var(--c) * .1) var(--og-tile-value); }
+.th-neon.k-dice .ogc { background: #050414; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--og-glow) 40%, transparent); }
+.th-neon.k-board .s-selected .ogt, .th-neon.k-dice .s-selected .ogt, .th-neon.k-dice .in-path .ogt { box-shadow: inset 0 0 0 calc(var(--c) * .05) var(--og-s-selected), 0 0 calc(var(--c) * .4) var(--og-s-selected); }
+.th-neon.k-dice .s-found .ogt { box-shadow: inset 0 0 0 calc(var(--c) * .05) var(--og-s-found), 0 0 calc(var(--c) * .4) var(--og-s-found); }
+.th-neon.k-keys .ogt-l { text-shadow: none !important; }
+.th-neon.k-keys .s-correct .ogt, .th-neon.k-keys .s-present .ogt { box-shadow: 0 0 calc(var(--c) * .3) var(--kc), inset 0 calc(var(--c) * -.05) 0 var(--kce); }
+
+.th-wood .ogt-l, .th-wood .ogr-tile .ogt-l {
+  color: color-mix(in srgb, var(--og-tile-letter) 85%, #000);
+  text-shadow: 0 calc(var(--c) * .018) 0 rgba(255,240,210,.55), 0 calc(var(--c) * -.018) 0 rgba(0,0,0,.45) !important;
+}
+.th-wood.k-board .ogt, .th-wood .ogr-tile, .th-wood.k-dice .ogt {
+  background:
+    radial-gradient(140% 80% at 25% -10%, rgba(255,255,255,.18), rgba(255,255,255,0) 55%),
+    repeating-linear-gradient(var(--ga, 97deg), rgba(90,50,15,.12) 0 1px, transparent 1px 4px, rgba(255,255,255,.07) 4px 5px, transparent 5px 9px),
+    radial-gradient(60% 20% at var(--grain, 40%) 60%, rgba(120,70,30,.18), transparent),
+    linear-gradient(165deg, color-mix(in srgb, var(--tf) 80%, #fff) 0%, var(--tf) 38%, var(--tf2) 100%);
+}
+.th-wood.k-board .ogc {
+  background:
+    repeating-linear-gradient(93deg, rgba(60,30,8,.1) 0 1px, transparent 1px 6px, rgba(255,255,255,.05) 6px 7px, transparent 7px 13px),
+    linear-gradient(180deg, var(--og-cell), var(--og-cell2));
+}
+
+.th-newsprint.k-board .ogv-frame {
+  background-color: #efeadc;
+  background-image: radial-gradient(rgba(0,0,0,.14) 0.8px, transparent 1.1px), linear-gradient(170deg, rgba(255,255,255,.5), rgba(0,0,0,.06));
+  background-size: 4px 4px, 100% 100%;
+  border-radius: 2px;
+}
+.th-newsprint.k-board .ogv-grid { background: #1d1d1d; }
+.th-newsprint.k-board .ogc { border-radius: 0; box-shadow: none; background: #faf7ef; }
+.th-newsprint.k-board .ogc[class*=" p-"] { background-image: radial-gradient(rgba(0,0,0,.25) 0.9px, transparent 1.2px); background-size: 3px 3px; background-color: var(--pf); box-shadow: none; }
+.th-newsprint .ogc-prem { font-family: var(--og-font-paper); font-weight: 900; }
+
+.th-contrast .ogv-frame { background: #000 !important; box-shadow: 0 0 0 3px #fff !important; }
+.th-contrast.k-board .ogv-grid { background: #fff; }
+.th-contrast.k-board .ogc { background: #000; box-shadow: none; }
+.th-contrast.k-board .ogc[class*=" p-"] { background: var(--pf); }
+.th-contrast .ogt, .th-contrast .ogr-tile { box-shadow: inset 0 0 0 calc(var(--c) * .05) #000, 0 0 0 2px #fff !important; background: var(--tf) !important; }
+.th-contrast .ogt-l { text-shadow: none !important; font-weight: 900; }
+.th-contrast.k-keys .ogt { background: #000 !important; color: #fff; box-shadow: inset 0 0 0 3px #fff !important; }
+.th-contrast.k-keys .s-correct .ogt, .th-contrast.k-keys .s-present .ogt, .th-contrast.k-keys .s-absent .ogt { background: var(--kc) !important; color: #000; }
+
+.th-pastel.k-board .ogv-frame { border-radius: calc(var(--c) * .6); }
+.th-pastel.k-board .ogv-grid { background: transparent; box-shadow: none; }
+.th-pastel .ogc-prem { font-family: var(--og-font-tile); }
+
+.th-retro.k-board .ogv-grid { border-radius: 0; }
+.th-retro .ogc-prem { font-family: var(--og-font-tile); letter-spacing: .06em; }
+
+/* ------------------------------------------------------------------- 3D */
+.ogv-3d { touch-action: none; }
+.ogv-3d canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+.ogv-3d .ogv-reset {
+  position: absolute; right: .6em; bottom: .6em; z-index: 3; font: 600 14px/1 var(--og-font-ui);
+  padding: .55em .8em; border-radius: 999px; border: 1px solid rgba(255,255,255,.35);
+  background: rgba(0,0,0,.35); color: #fff; backdrop-filter: blur(6px); cursor: pointer; opacity: .75;
+}
+.ogv-3d .ogv-reset:hover, .ogv-3d .ogv-reset:focus-visible { opacity: 1; }
+
+/* ------------------------------------------------------------------ rack */
+.ogr {
+  --c: 56px;
+  position: relative; display: flex; justify-content: center; align-items: flex-end;
+  width: 100%; user-select: none; -webkit-user-select: none; touch-action: none;
+  font-family: var(--og-font-tile);
+  padding-top: calc(var(--c) * .2);
+}
+.ogr-bar {
+  position: relative; display: flex; gap: calc(var(--c) * .1); align-items: flex-end;
+  padding: calc(var(--c) * .14) calc(var(--c) * .3) calc(var(--c) * .26);
+  border-radius: calc(var(--c) * .12) calc(var(--c) * .12) calc(var(--c) * .22) calc(var(--c) * .22);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.0) 0, rgba(255,255,255,0) 62%, rgba(255,255,255,.22) 63%, rgba(255,255,255,0) 70%, rgba(0,0,0,.25) 100%),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 8px, rgba(255,255,255,.05) 8px 9px, transparent 9px 17px),
+    linear-gradient(180deg, var(--og-frame-hi), var(--og-frame) 55%, var(--og-frame-lo));
+  box-shadow: inset 0 calc(var(--c) * .04) calc(var(--c) * .02) rgba(255,255,255,.25), inset 0 calc(var(--c) * -.05) calc(var(--c) * .04) rgba(0,0,0,.4),
+    0 calc(var(--c) * .12) calc(var(--c) * .25) rgba(0,0,0,.45);
+}
+.ogr-bar::before { /* the lip that holds the tiles */
+  content: ''; position: absolute; left: calc(var(--c) * .12); right: calc(var(--c) * .12); bottom: calc(var(--c) * .1); height: calc(var(--c) * .2);
+  border-radius: calc(var(--c) * .08); z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, var(--og-frame-hi), var(--og-frame) 60%, var(--og-frame-lo));
+  box-shadow: 0 calc(var(--c) * -.04) calc(var(--c) * .06) rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.ogr-slot { position: relative; width: var(--c); height: var(--c); flex: none; }
+.ogr-tile {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  cursor: grab; outline: none; transform: rotateX(8deg); transform-origin: 50% 100%;
+  transition: transform .18s cubic-bezier(.3,.8,.4,1), opacity .15s, box-shadow .15s;
+  border: none; padding: 0; font: inherit;
+}
+.ogr-tile:focus-visible { box-shadow: 0 0 0 calc(var(--c) * .07) var(--og-accent), 0 calc(var(--c) * .1) calc(var(--c) * .12) rgba(0,0,0,.38) !important; }
+.ogr-tile .ogt-l { font-weight: 800; font-size: calc(var(--c) * .6); line-height: 1; transform: translate(-4%, -4%); }
+.ogr-tile .ogt-v { right: 9%; bottom: 8%; }
+.ogr-tile.sel { transform: translateY(-22%) rotateX(0deg); box-shadow: 0 0 0 calc(var(--c) * .06) var(--og-accent), 0 0 calc(var(--c) * .35) var(--og-accent), 0 calc(var(--c) * .25) calc(var(--c) * .25) rgba(0,0,0,.4) !important; }
+.ogr-tile.blank .ogt-l { opacity: 0; }
+.ogr-tile.used { opacity: 0; pointer-events: none; }
+.ogr-tile.ghost { opacity: .25; }
+.ogr-slot.empty::after, .ogr-slot.used::after {
+  content: ''; position: absolute; inset: 8% 8% 14%; border-radius: calc(var(--c) * .12);
+  background: rgba(0,0,0,.2); box-shadow: inset 0 calc(var(--c) * .04) calc(var(--c) * .08) rgba(0,0,0,.4);
+}
+.ogr-float {
+  position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none;
+  cursor: grabbing; transform-origin: 50% 50%;
+  filter: drop-shadow(0 calc(var(--c) * .3) calc(var(--c) * .25) rgba(0,0,0,.45));
+}
+.ogr-float .ogr-tile { position: absolute; inset: 0; transform: none; transition: none; }
+.ogr-target {
+  position: fixed; z-index: 9998; pointer-events: none; box-sizing: border-box; border-radius: 12%;
+  border: 3px solid var(--og-accent); background: color-mix(in srgb, var(--og-accent) 22%, transparent);
+  box-shadow: 0 0 18px var(--og-accent); transition: all .08s ease-out;
+}
+.ogr-target.bad { border-color: var(--og-s-bad); background: color-mix(in srgb, var(--og-s-bad) 20%, transparent); box-shadow: 0 0 18px var(--og-s-bad); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ogv-cursor { animation: none; transition: none; }
+  .ogr-tile { transition: none; }
+}

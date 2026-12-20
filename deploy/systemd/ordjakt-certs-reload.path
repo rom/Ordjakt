@@ -1,0 +1,11 @@
+# Reloads Ordjakt when its TLS certificate changes (e.g. after a Let's
+# Encrypt renewal). Enable with:  systemctl enable --now ordjakt-certs-reload.path
+[Unit]
+Description=Watch the Ordjakt TLS certificate for changes
+
+[Path]
+PathChanged=/etc/ordjakt/tls/fullchain.pem
+Unit=ordjakt-certs-reload.service
+
+[Install]
+WantedBy=multi-user.target

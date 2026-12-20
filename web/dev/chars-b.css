@@ -1,0 +1,5 @@
+body{margin:0;background:#2b2f3a;font:14px system-ui;color:#eee}
+#bar{padding:6px}
+#grid{display:flex;flex-wrap:wrap;gap:6px;padding:6px}
+.cell{background:radial-gradient(circle at 50% 35%,#566 0,#223 80%);border-radius:8px;text-align:center}
+.cell svg{display:block}

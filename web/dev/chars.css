@@ -1,0 +1,12 @@
+body{margin:0;font:14px/1.4 system-ui,sans-serif;background:radial-gradient(circle at 50% 20%,#fdf6e6,#e8dcc4 70%,#d2c3a3);color:#2a2238;min-height:100vh}
+header{position:sticky;top:0;z-index:10;background:rgba(255,250,240,.9);backdrop-filter:blur(6px);padding:8px 16px;border-bottom:1px solid #cdbf9f}
+h1{margin:0 0 6px;font-size:18px}
+#controls{display:flex;flex-wrap:wrap;gap:4px}
+#controls button,#controls select{font:inherit;padding:4px 10px;border-radius:8px;border:1px solid #9b8b6a;background:#fff;cursor:pointer}
+#controls button.on{background:#2a2238;color:#fff}
+#portraits{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px}
+#portraits figure{margin:0;text-align:center;background:#fff8;border-radius:50%;overflow:hidden;width:120px;height:120px;box-shadow:0 2px 8px #0003}
+main{display:flex;flex-wrap:wrap;gap:28px;padding:110px 16px 40px;justify-content:center}
+.cell{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cell .name{font-weight:700;text-transform:capitalize}
+#err{color:#b00;padding:16px;white-space:pre-wrap}
