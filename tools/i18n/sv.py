@@ -147,7 +147,7 @@ S.update({
 "cp.err.firstCenter": "Det första ordet måste täcka stjärnan.", "cp.err.invalidWord": "Finns inte i ordlistan: {words}", "cp.err.empty": "Lägg ut några brickor först.", "cp.err.bag": "Det finns inte tillräckligt med brickor i påsen.",
 "cp.end": "Spelet är slut", "cp.history": "Drag",
 "wd.notWord": "Finns inte i ordlistan", "wd.short": "För få bokstäver", "wd.hard": "Använd ledtrådarna du hittat: {hint}", "wd.solved": "Löst på {n}!", "wd.answer": "Ordet var {word}",
-"wd.oppSolved": "{name} löste det på {n}.", "wd.oppFailed": "{name} lyckades inte lösa det.", "wd.enter": "Enter", "wd.del": "⌫",
+"wd.oppSolved": "{name} löste det på {n}.", "wd.oppFailed": "{name} lyckades inte lösa det.", "wd.enter": "Enter", "wd.del": "⌫", "wd.delete": "Radera", "wd.keyboard": "Tangentbord",
 "bg.found": "{word} +{n}", "bg.already": "Redan hittat", "bg.tooShort": "För kort", "bg.notWord": "Inget ord", "bg.yourWords": "Dina ord", "bg.oppWords": "{name}s ord",
 "bg.missed": "Bästa orden du missade", "bg.shake": "Skaka!", "bg.prompt": "Dra över tärningarna eller skriv ett ord",
 "cd.vowel": "Vokal", "cd.consonant": "Konsonant", "cd.go": "Starta klockan", "cd.yourWord": "Ditt ord", "cd.submit": "Lämna in", "cd.clear": "Rensa",

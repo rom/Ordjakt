@@ -157,7 +157,7 @@ their choices are kept in the browser.
 | `-theme` | `game.theme` | `classic` | `classic`, `feud`, `retro`, `newsprint`, `neon`, `pastel`, `wood`, `contrast` |
 | `-scenario` | `game.scenario` | `auto` | `auto` (the opponent's own) or `paper`, `club`, `garden`, `cafe`, `gameroom`, `livingroom`, `beach`, `woods`, `jungle`, `lounge`, `office`, `train` |
 | `-view` | `game.view` | `2d` | `2d`, `3d` |
-| `-language` | `game.language` | `auto` | `auto` (browser language), `en`, `sv`, `de`, `it` |
+| `-language` | `game.language` | `auto` | for browsers that prefer none of the game's languages: `auto` (= English), `en`, `sv`, `de`, `it` |
 | `-music-volume` | `game.musicVolume` | `0.6` | 0–1 |
 | `-sfx-volume` | `game.sfxVolume` | `0.8` | 0–1 |
 | `-demo-idle` | `game.demoIdle` | `60` | seconds on the title screen before the demo starts, 0 = never (0–3600) |

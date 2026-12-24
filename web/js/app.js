@@ -1,5 +1,6 @@
 // Shared application state and services (set up by main.js).
 import { h, clear, $ } from './dom.js';
+import { showFlags } from './langflags.js';
 
 export const app = {
   server: {},        // /api/config
@@ -49,6 +50,23 @@ export function toast(text, kind = 'info', ms = 2600) {
   setTimeout(() => el.remove(), ms + 500);
 }
 
-export function ui() { return clear($('#ui')); }
+
+// The language flags show while something on screen can redraw itself in
+// another language: a menu, or a dialog over a menu or a match.
+let redrawScreen = null;
+const dialogs = [];
+const updateFlags = () => showFlags(!!redrawScreen || dialogs.length > 0);
+/** Empties the menu layer (and hides the flags until flagScreen). */
+export function ui() { flagScreen(null); return clear($('#ui')); }
+/** The current menu: redraw builds it again. */
+export function flagScreen(redraw) { redrawScreen = redraw; updateFlags(); }
+/** An open dialog: fill builds its content again. Returns a function to call when it closes. */
+export function flagDialog(fill) {
+  dialogs.push(fill);
+  updateFlags();
+  return () => { const i = dialogs.indexOf(fill); if (i >= 0) dialogs.splice(i, 1); updateFlags(); };
+}
+/** Builds everything on screen again after a change of language. */
+export function redrawAll() { redrawScreen?.(); app.match?.labels(); for (const fill of [...dialogs]) fill(); }
 export function sfx(name, opts) { try { app.audio?.sfx(name, opts); } catch { /* no audio */ } }
 export function music(id, opts) { try { app.audio?.playMusic(id, opts); } catch { /* no audio */ } }

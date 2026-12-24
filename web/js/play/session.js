@@ -9,7 +9,7 @@
 //     pause?(), resume?(), destroy() }
 // ctx is built by makeCtx() below.
 import { h, $, clear, icon, sleep } from '../dom.js';
-import { app, setScene, ui, sfx, music, toast, qualityLevel } from '../app.js';
+import { app, setScene, ui, sfx, music, toast, qualityLevel, flagScreen, flagDialog } from '../app.js';
 import { t, getLanguage, num } from '../i18n.js';
 import { pushKeys } from '../input.js';
 import { Rng } from '../core/rng.js';
@@ -86,22 +86,23 @@ class Match {
     this.el.hearts = h('div.hearts');
     this.el.round = h('div.hud-round');
     this.el.timer = h('div.hud-timer', { hidden: true }, h('span', null, ''), h('i'));
-    this.el.you = h('div.hud-side.you', null, h('div.hud-avatar', null, (this.st.name || t('hud.you')).slice(0, 1).toUpperCase()),
-      h('div.hud-who', null, h('b', null, this.demo ? 'CPU' : (this.st.name || t('hud.you'))), this.el.hearts), this.el.youScore);
+    this.el.you = h('div.hud-side.you', null, h('div.hud-avatar', null, ''),
+      h('div.hud-who', null, h('b'), this.el.hearts), this.el.youScore);
     const oppAv = h('div.hud-avatar');
     portraitEl(this.o.opponent, 48).then((p) => oppAv.append(p));
-    this.el.opp = h('div.hud-side.opp', null, oppAv, h('div.hud-who', null, h('b', null, t(`char.${this.o.opponent}.name`)), h('small', null, t('diff.' + this.skill.id))), this.el.oppScore);
+    this.el.opp = h('div.hud-side.opp', null, oppAv, h('div.hud-who', null, h('b'), h('small')), this.el.oppScore);
     hud.append(h('div.hud-bar', null, this.el.you, h('div.hud-mid', null, this.el.round, this.el.timer), this.el.opp));
     this.el.hintCount = h('span.count', null, String(this.hints));
     this.el.tools = h('div.hud-tools', null,
-      h('button.icon-btn', { type: 'button', title: t('hud.pause'), 'aria-label': t('hud.pause'), onClick: () => this.pauseMenu() }, icon('pause')),
-      this.demo ? null : h('button.icon-btn', { type: 'button', title: t('hud.hint'), 'aria-label': t('hud.hint'), onClick: () => this.useHintButton() }, icon('bulb'), this.el.hintCount),
-      h('button.icon-btn', { type: 'button', title: t('hud.view'), 'aria-label': t('hud.view'), onClick: () => this.toggleView() }, icon('cube')),
-      h('button.icon-btn', { type: 'button', title: t('menu.help'), 'aria-label': t('menu.help'), onClick: () => this.pauseMenu('help') }, icon('help')));
+      h('button.icon-btn', { type: 'button', 'data-label': 'hud.pause', onClick: () => this.pauseMenu() }, icon('pause')),
+      this.demo ? null : h('button.icon-btn', { type: 'button', 'data-label': 'hud.hint', onClick: () => this.useHintButton() }, icon('bulb'), this.el.hintCount),
+      h('button.icon-btn', { type: 'button', 'data-label': 'hud.view', onClick: () => this.toggleView() }, icon('cube')),
+      h('button.icon-btn', { type: 'button', 'data-label': 'menu.help', onClick: () => this.pauseMenu('help') }, icon('help')));
     hud.append(this.el.tools);
     this.el.char = h('div.hud-opp-char');
     hud.append(this.el.char);
-    if (this.demo) hud.append(h('div.demo-banner', null, t('demo.banner')));
+    if (this.demo) hud.append(this.el.demo = h('div.demo-banner'));
+    this.labels();
     import('../art/character.js').then((mod) => {
       if (!this.el.char.isConnected || !mod.createCharacter) return;
       try {
@@ -111,6 +112,17 @@ class Match {
         if (this.gimmick) this.gimmick.opp = this.opp;
       } catch (e) { console.warn(e); }
     }).catch(() => {});
+  }
+  /** Texts of the HUD in the current language. */
+  labels() {
+    const name = this.st.name || t('hud.you');
+    this.el.you.querySelector('.hud-avatar').textContent = name.slice(0, 1).toUpperCase();
+    this.el.you.querySelector('b').textContent = this.demo ? 'CPU' : name;
+    this.el.opp.querySelector('b').textContent = t(`char.${this.o.opponent}.name`);
+    this.el.opp.querySelector('small').textContent = t('diff.' + this.skill.id);
+    for (const b of this.el.tools.querySelectorAll('[data-label]')) { b.title = t(b.dataset.label); b.setAttribute('aria-label', b.title); }
+    if (this.el.demo) this.el.demo.textContent = t('demo.banner');
+    this.updateHud();
   }
   updateHud() {
     clear(this.el.hearts);
@@ -262,18 +274,20 @@ class Match {
     else if (res.winner === 'opponent') { sfx('lose'); this.say('win'); }
     const key = res.winner === 'player' ? 'round.won' : res.winner === 'opponent' ? 'round.lost' : 'round.draw';
     if (over && !this.demo) { await sleep(900); return; }
-    const box = h('div.modal-wrap', null, h('div.modal.result.' + (res.winner === 'player' ? 'win' : 'lose'), null,
+    const box = h('div.modal-wrap');
+    const fill = () => { clear(box).append(h('div.modal.result.' + (res.winner === 'player' ? 'win' : 'lose'), null,
       h('h2', null, t(key)),
       h('p.score-line', null, t('match.score', { you: num(res.you ?? 0), opp: num(res.opp ?? 0) })),
       res.detail ? h('p', null, res.detail) : null,
       h('p', null, t('hud.wins', { you: this.wins, opp: this.losses })),
       this.campaign && res.winner === 'opponent' ? h('p', null, t('level.heartsLeft', { n: this.hearts })) : null,
-      h('div.actions', null, h('button.btn.primary', { type: 'button', autofocus: true, onClick: () => close() }, t('round.next')))));
+      h('div.actions', null, h('button.btn.primary', { type: 'button', autofocus: true, onClick: () => close() }, t('round.next'))))); box.querySelector('button').focus(); };
     let close;
-    const done = new Promise((r) => { close = () => { box.remove(); rm(); r(); }; });
+    const done = new Promise((r) => { close = () => { box.remove(); rm(); closed(); r(); }; });
     const rm = pushKeys(Object.assign((ev) => { if (ev.code === 'Enter' || ev.code === 'Space' || ev.code === 'Escape') { close(); return true; } return false; }, { modal: true }));
     document.body.append(box);
-    box.querySelector('button').focus();
+    fill();
+    const closed = this.demo ? () => {} : flagDialog(fill);
     if (this.demo) setTimeout(() => close(), 2500);
     await done;
     app.scene?.setMood?.(this.o.boss ? 'tense' : 'calm');
@@ -288,7 +302,7 @@ class Match {
     else { sfx('lose'); music('defeat', { then: 'menu' }); app.scene?.setMood?.('defeat'); this.opp?.setEmotion?.('laugh'); }
     const root = ui();
     const body = h('div.result.' + (won ? 'win' : 'lose'));
-    let actions;
+    let actions, content; // content() builds the texts in the current language
     if (this.campaign) {
       const n = this.o.level;
       const run = this.pr.run;
@@ -308,18 +322,18 @@ class Match {
         app.store.save();
         const after = rankOf(this.pr.stats.xp).rank;
         sfx('levelup');
-        body.append(h('h2', null, t('level.won', { n })),
+        const { stamina, strength } = this.pr.stats;
+        content = () => [n === 40 ? h('h2', null, t('level.campaignDone')) : null, h('h2', null, t('level.won', { n })),
           h('div.stars', null, [1, 2, 3].map((i) => icon('star', i <= stars ? 'on' : ''))),
           h('p.score-line', null, t('level.points', { n: num(pts) })),
           h('h3', null, t('level.gains')),
           h('div.gains', null, h('span', null, t('level.xp')), h('b', null, '+' + num(xp) + (after > before ? ' ▲ ' + t('ui.rank', { n: after }) : '')),
-            h('span', null, t('level.stamina')), h('b', null, `${this.pr.stats.stamina - g.stamina} → ${this.pr.stats.stamina}`),
-            h('span', null, t('level.strength')), h('b', null, `${this.pr.stats.strength - g.strength} → ${this.pr.stats.strength}`)),
-          unlockedNew ? h('p', null, '🔓 ', t('level.unlocked', { n: n + 1 })) : null);
+            h('span', null, t('level.stamina')), h('b', null, `${stamina - g.stamina} → ${stamina}`),
+            h('span', null, t('level.strength')), h('b', null, `${strength - g.strength} → ${strength}`)),
+          unlockedNew ? h('p', null, '🔓 ', t('level.unlocked', { n: n + 1 })) : null];
         if (n === 40) {
           await playFilmSafe('finale');
           await finishRun('complete');
-          body.prepend(h('h2', null, t('level.campaignDone')));
           actions = [['match.menu', () => this.exit(), 'primary']];
         } else {
           actions = [['match.continue', async () => { this.cleanup(); const { briefing } = await import('../ui.js'); briefing(n + 1); }, 'primary'], ['match.menu', () => this.exit()]];
@@ -327,20 +341,24 @@ class Match {
       } else {
         run.losses++;
         app.store.save();
-        body.append(h('h2', null, t('level.lost', { n })), this.hearts <= 0 ? h('p', null, t('level.outOfHearts')) : null,
-          h('p.score-line', null, t('hud.wins', { you: this.wins, opp: this.losses })));
+        content = () => [h('h2', null, t('level.lost', { n })), this.hearts <= 0 ? h('p', null, t('level.outOfHearts')) : null,
+          h('p.score-line', null, t('hud.wins', { you: this.wins, opp: this.losses }))];
         actions = [['match.retry', () => { this.cleanup(); runMatch(this.o); }, 'primary'], ['match.menu', () => this.exit()]];
       }
     } else {
       this.pr.played[this.o.game] = (this.pr.played[this.o.game] || 0) + 1;
       app.store.save();
-      body.append(h('h2', null, t(won ? 'match.won' : 'match.lost')), h('p.score-line', null, t('hud.wins', { you: this.wins, opp: this.losses })));
+      content = () => [h('h2', null, t(won ? 'match.won' : 'match.lost')), h('p.score-line', null, t('hud.wins', { you: this.wins, opp: this.losses }))];
       actions = [['match.again', () => { this.cleanup(); runMatch(this.o); }, 'primary'], ['match.menu', () => this.exit()]];
     }
-    const acts = h('div.actions', null, actions.map(([k, fn, cls]) => h('button.btn.big' + (cls ? '.' + cls : ''), { type: 'button', onClick: () => { sfx('click'); fn(); } }, t(k))));
-    body.append(acts);
+    const fill = () => {
+      const acts = h('div.actions', null, actions.map(([k, fn, cls]) => h('button.btn.big' + (cls ? '.' + cls : ''), { type: 'button', onClick: () => { sfx('click'); fn(); } }, t(k))));
+      clear(body).append(...content().filter(Boolean), acts);
+      acts.querySelector('button')?.focus();
+    };
     root.append(h('div.screen', null, h('section.panel', null, h('div.panel-body', null, body))));
-    acts.querySelector('button')?.focus();
+    fill();
+    flagScreen(fill);
     this.removeKeys?.();
     this.removeKeys = pushKeys((ev) => { if (ev.code === 'Escape') { this.exit(); return true; } return false; });
     if (won && this.campaign && this.o.level !== 40) setTimeout(() => { if (body.isConnected) playVictoryBurst(); }, 200);
@@ -380,23 +398,25 @@ class Match {
     this.paused = true;
     this.ctrl?.pause?.();
     app.audio?.duck?.(true);
-    const close = () => { wrap.remove(); rm(); this.paused = false; this.ctrl?.resume?.(); app.audio?.duck?.(false); };
+    const close = () => { wrap.remove(); rm(); closed(); this.paused = false; this.ctrl?.resume?.(); app.audio?.duck?.(false); };
     const item = (k, fn, cls) => h('button.btn.big' + (cls ? '.' + cls : ''), { type: 'button', onClick: () => { sfx('click'); fn(); } }, t(k));
-    const backHere = () => { ui(); document.body.append(wrap); wrap.querySelector('button')?.focus(); this.restoreKeys(); };
-    const wrap = h('div.modal-wrap', null, h('div.modal.pause', null, h('h3', null, t('pause.title')),
+    const backHere = () => { ui(); document.body.append(wrap); fill(); this.restoreKeys(); };
+    const wrap = h('div.modal-wrap');
+    const fill = () => { clear(wrap).append(h('div.modal.pause', null, h('h3', null, t('pause.title')),
       item('pause.resume', close, 'primary'),
       item('pause.restart', () => { close(); this.leave?.('restart'); }),
       item('pause.help', () => { wrap.remove(); rm(); showHelp(this.ctrl ? this.o.rounds[0].game : 'about', backHere); }),
       item('pause.settings', () => { wrap.remove(); rm(); showSettings('look', () => { import('../ui.js').then((u) => u.applySettings()); backHere(); }); }),
-      item('pause.quit', () => confirmBox(t('pause.quitQ'), () => {
+      item('pause.quit', () => confirmBox('pause.quitQ', () => {
         close();
         if (this.campaign) { this.pr.run && (this.pr.run.losses++, this.pr.run.seconds += (performance.now() - this.started) / 1000); app.store.save(); }
         this.leave?.('quit'); this.cleanup(); this.o.onExit?.();
-      }))));
+      })))); wrap.querySelector('button').focus(); };
     let rm = pushKeys(Object.assign((ev) => { if (ev.code === 'Escape') { close(); return true; } return false; }, { modal: true }));
     this.restoreKeys = () => { rm = pushKeys(Object.assign((ev) => { if (ev.code === 'Escape') { ui(); close(); return true; } return false; }, { modal: true })); };
     document.body.append(wrap);
-    wrap.querySelector('button').focus();
+    fill();
+    const closed = flagDialog(fill);
     if (open === 'help') { wrap.remove(); rm(); showHelp(this.o.rounds[0].game, backHere); }
   }
 }

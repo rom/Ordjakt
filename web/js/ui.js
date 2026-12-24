@@ -1,6 +1,6 @@
 // Menus: title, quick play, campaign map, settings, help, top 10.
 import { h, $, $$, clear, icon, sleep } from './dom.js';
-import { app, setScene, toast, ui, sfx, music } from './app.js';
+import { app, setScene, toast, ui, sfx, music, flagScreen, flagDialog, redrawAll } from './app.js';
 import { t, LANGS, setLanguage, getLanguage, num, dateFmt } from './i18n.js';
 import { flagSVG, LANG_NAMES } from './flags.js';
 import { gameIcon } from './gameicons.js';
@@ -47,16 +47,8 @@ function panel(title, onBack, ...body) {
 }
 function backKeys(onBack) { screenKeys((ev, action) => { if (action === 'pause' || ev.code === 'Escape') { onBack(); return true; } return false; }); }
 
-/** Language flags (top right on every menu). */
-export function flagBar(onChange) {
-  const cur = getLanguage();
-  return h('nav.flags', { 'aria-label': t('settings.language') },
-    LANGS.map((l) => h('button.flag' + (l === cur ? '.on' : ''), {
-      type: 'button', title: LANG_NAMES[l], 'aria-label': LANG_NAMES[l], 'aria-pressed': String(l === cur),
-      html: flagSVG(l),
-      onClick: () => { sfx('click'); changeLanguage(l); onChange?.(); },
-    })));
-}
+/** A flag was picked: store the choice and redraw what is on screen. */
+export function pickLanguage(l) { sfx('click'); changeLanguage(l); redrawAll(); }
 export function changeLanguage(l) {
   app.store.settings.language = l;
   app.store.save();
@@ -95,7 +87,8 @@ export function showTitle() {
     h('span.rank', null, t('ui.rank', { n: r.rank }), ' · ', t(rankTitleKey(r.rank))),
     h('span', null, '⭐ ', num(s.xp), ' XP'));
   const charHost = h('div.title-char');
-  root.append(h('div.screen.title-screen', null, flagBar(() => showTitle()), logo, h('p.tagline', null, t('app.tagline')), menu, badge, charHost,
+  flagScreen(() => showTitle());
+  root.append(h('div.screen.title-screen', null, logo, h('p.tagline', null, t('app.tagline')), menu, badge, charHost,
     h('footer.title-foot', null, t('app.version', { v: app.server.version || 'dev' }))));
   // a random opponent waves from the side
   characters().then((m) => {
@@ -161,7 +154,8 @@ export function showQuickPlay(step = 'game') {
     const cards = h('div.game-cards', null, GAMES.map((g) => h('button.game-card', {
       type: 'button', 'data-game': g, onClick: () => { sfx('click'); st.variant = g; if (!GAME_RULESETS[g].includes(st.ruleset)) st.ruleset = GAME_RULESETS[g][0]; app.store.save(); showQuickPlay('options'); },
     }, h('div.gc-ico', { html: gameIcon(g) }), h('b', null, t(`game.${g}.name`)), h('small', null, t(`game.${g}.short`)))));
-    root.append(h('div.screen', null, flagBar(() => showQuickPlay()), panel(t('quick.title'), back, h('p.lead', null, t('quick.pick')), cards)));
+    flagScreen(() => showQuickPlay());
+    root.append(h('div.screen', null, panel(t('quick.title'), back, h('p.lead', null, t('quick.pick')), cards)));
     cards.querySelector('button')?.focus();
     menuKeys(cards);
     return;
@@ -182,7 +176,8 @@ export function showQuickPlay(step = 'game') {
     startQuick(g, sel);
   }, { ico: 'play', cls: 'primary big' });
   function redraw() { clear(rules).append(...GAME_RULESETS[g].map((r) => choice(t(`rules.${g}.${r}.name`), t(`rules.${g}.${r}.desc`), sel.ruleset === r, () => { sel.ruleset = r; redraw(); }))); }
-  root.append(h('div.screen', null, flagBar(() => showQuickPlay('options')), panel(t(`game.${g}.name`), back,
+  flagScreen(() => showQuickPlay('options'));
+  root.append(h('div.screen', null, panel(t(`game.${g}.name`), back,
     h('div.opt-head', null, h('div.gc-ico.big', { html: gameIcon(g) }), h('p.lead', null, t(`game.${g}.desc`))),
     field(t('quick.ruleset'), rules),
     field(t('settings.difficulty'), diffs),
@@ -241,7 +236,7 @@ export function showCampaign(focusLevel) {
     run ? h('div.run-info', null, t('campaign.run', { diff: t('diff.' + run.difficulty), score: num(run.score), level: run.level })) : null);
   const diffSel = pills(DIFFICULTIES.map((d) => [d, t('diff.' + d)]), run ? run.difficulty : st.difficulty, (v) => {
     if (run && run.difficulty !== v) {
-      confirmBox(t('campaign.changeDiff'), async () => { await finishRun('abandon'); pr.run = newRun(v, 1); st.difficulty = v; app.store.save(); showCampaign(); });
+      confirmBox('campaign.changeDiff', async () => { await finishRun('abandon'); pr.run = newRun(v, 1); st.difficulty = v; app.store.save(); showCampaign(); });
     } else { st.difficulty = v; app.store.save(); }
   });
   const map = h('div.campaign-map');
@@ -265,14 +260,15 @@ export function showCampaign(focusLevel) {
     row.append(path);
     map.append(row);
   }
-  root.append(h('div.screen', null, flagBar(() => showCampaign()), panel(t('campaign.title'), () => showTitle(),
+  flagScreen(() => showCampaign());
+  root.append(h('div.screen', null, panel(t('campaign.title'), () => showTitle(),
     h('div.campaign-top', null, statsBox, h('div', null, field(t('settings.difficulty'), diffSel),
       h('div.actions', null,
         btn(run ? t('campaign.continue', { n: Math.min(run.level, 40) }) : t('campaign.start'), () => {
           if (!pr.run) { pr.run = newRun(st.difficulty, 1); app.store.save(); }
           briefing(Math.min(pr.run.level, pr.unlocked, 40));
         }, { ico: 'play', cls: 'primary big' }),
-        run ? btn(t('campaign.endRun'), () => confirmBox(t('campaign.endRunQ'), async () => { await finishRun('quit'); showCampaign(); }), { ico: 'x' }) : null))),
+        run ? btn(t('campaign.endRun'), () => confirmBox('campaign.endRunQ', async () => { await finishRun('quit'); showCampaign(); }), { ico: 'x' }) : null))),
     map)));
   const target = focusLevel || (run ? run.level : pr.unlocked);
   setTimeout(() => $(`.level-node[data-level="${target}"]`, map)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 100);
@@ -298,6 +294,7 @@ export async function briefing(n) {
   const games = L.rounds.map((r) => h('li', null, h('span.gi', { html: gameIcon(r.game) }), h('b', null, t(`game.${r.game}.name`)), ' – ', t(`rules.${r.game}.${r.rules}.name`)));
   const charHost = h('div.brief-char');
   const play = btn(t('campaign.play'), () => startLevel(n), { ico: 'play', cls: 'primary big' });
+  flagScreen(() => briefing(n));
   root.append(h('div.screen', null, panel(t('campaign.level', { n }) + (L.boss ? ' · ' + t(L.mega ? 'campaign.megaboss' : 'campaign.boss') : ''), () => showCampaign(n),
     h('div.briefing', null, charHost,
       h('div.brief-text', null,
@@ -381,28 +378,40 @@ export async function finishRun(reason) {
 export function askName() {
   return new Promise((resolve) => {
     const st = app.store.settings;
-    const input = h('input.text', { type: 'text', maxlength: 16, value: st.name || '', 'aria-label': t('top.name'), autocomplete: 'nickname' });
+    const input = h('input.text', { type: 'text', maxlength: 16, value: st.name || '', autocomplete: 'nickname' });
     const done = (ok) => {
       const v = input.value.trim().replace(/[^\p{L}\p{N} _.-]/gu, '').slice(0, 16);
-      overlay.remove(); rm();
+      overlay.remove(); rm(); closed();
       if (ok && v) { st.name = v; app.store.save(); resolve(v); } else resolve(null);
     };
-    const overlay = h('div.modal-wrap', null, h('div.modal', null, h('h3', null, t('top.enterName')), input,
-      h('div.actions', null, btn(t('ui.ok'), () => done(true), { cls: 'primary' }), btn(t('ui.skip'), () => done(false)))));
+    const overlay = h('div.modal-wrap');
+    const fill = () => {
+      input.setAttribute('aria-label', t('top.name'));
+      clear(overlay).append(h('div.modal', null, h('h3', null, t('top.enterName')), input,
+        h('div.actions', null, btn(t('ui.ok'), () => done(true), { cls: 'primary' }), btn(t('ui.skip'), () => done(false)))));
+      input.focus();
+    };
     const rm = pushKeys(Object.assign((ev) => { if (ev.code === 'Enter') { done(true); return true; } if (ev.code === 'Escape') { done(false); return true; } return false; }, { modal: true }));
     input.addEventListener('keydown', (ev) => { if (ev.code === 'Enter') done(true); if (ev.code === 'Escape') done(false); });
     document.body.append(overlay);
-    input.focus(); input.select();
+    fill();
+    const closed = flagDialog(fill);
+    input.select();
   });
 }
 
-export function confirmBox(text, yes, no) {
-  const close = () => { overlay.remove(); rm(); };
-  const overlay = h('div.modal-wrap', null, h('div.modal', null, h('p', null, text),
-    h('div.actions', null, btn(t('ui.yes'), () => { close(); yes(); }, { cls: 'primary' }), btn(t('ui.no'), () => { close(); no?.(); }))));
+export function confirmBox(key, yes, no) {
+  const close = () => { overlay.remove(); rm(); closed(); };
+  const overlay = h('div.modal-wrap');
+  const fill = () => {
+    clear(overlay).append(h('div.modal', null, h('p', null, t(key)),
+      h('div.actions', null, btn(t('ui.yes'), () => { close(); yes(); }, { cls: 'primary' }), btn(t('ui.no'), () => { close(); no?.(); }))));
+    overlay.querySelector('button').focus();
+  };
   const rm = pushKeys(Object.assign((ev) => { if (ev.code === 'Escape') { close(); no?.(); return true; } return false; }, { modal: true }));
   document.body.append(overlay);
-  overlay.querySelector('button').focus();
+  fill();
+  const closed = flagDialog(fill);
 }
 
 // ---------------------------------------------------------------------------
@@ -419,7 +428,7 @@ export function showSettings(tab = 'general', onBack = () => showTitle()) {
   const tabBar = h('div.tabs', { role: 'tablist' }, tabs.map(([id, k]) => h('button.tab' + (id === tab ? '.on' : ''), { type: 'button', role: 'tab', 'aria-selected': String(id === tab), onClick: () => { sfx('click'); showSettings(id, onBack); } }, t(k))));
   if (tab === 'general') {
     body.append(
-      field(t('settings.language'), h('div.lang-pick', null, LANGS.map((l) => h('button.lang' + (l === getLanguage() ? '.on' : ''), { type: 'button', onClick: () => { sfx('click'); changeLanguage(l); showSettings('general', onBack); } }, h('span.flag', { html: flagSVG(l) }), LANG_NAMES[l])))),
+      field(t('settings.language'), h('div.lang-pick', null, LANGS.map((l) => h('button.lang' + (l === getLanguage() ? '.on' : ''), { type: 'button', onClick: () => { sfx('click'); changeLanguage(l); redrawAll(); } }, h('span.flag', { html: flagSVG(l) }), LANG_NAMES[l])))),
       field(t('settings.dictionary'), pills([['auto', t('settings.sameAsMenu')], ...LANGS.map((l) => [l, LANG_NAMES[l]])], st.dictionary, (v) => { st.dictionary = v; save(); }), t('settings.dictionaryHint')),
       field(t('settings.name'), (() => { const i = h('input.text', { type: 'text', maxlength: 16, value: st.name }); i.addEventListener('change', () => { st.name = i.value.trim().slice(0, 16); save(); }); return i; })()),
       toggle(t('settings.skipIntro'), st.skipIntro, (v) => { st.skipIntro = v; save(); }),
@@ -472,11 +481,12 @@ export function showSettings(tab = 'general', onBack = () => showTitle()) {
     body.append(
       h('p.lead', null, t('settings.dataHint')),
       h('div.actions', null,
-        btn(t('settings.resetProgress'), () => confirmBox(t('settings.resetProgressQ'), () => { app.store.resetProgress(); toast(t('settings.done')); })),
-        btn(t('settings.resetSettings'), () => confirmBox(t('settings.resetSettingsQ'), () => { app.store.resetSettings(); applySettings(); setLanguage(app.store.settings.language === 'auto' ? getLanguage() : app.store.settings.language); showSettings('data', onBack); })),
+        btn(t('settings.resetProgress'), () => confirmBox('settings.resetProgressQ', () => { app.store.resetProgress(); toast(t('settings.done')); })),
+        btn(t('settings.resetSettings'), () => confirmBox('settings.resetSettingsQ', () => { app.store.resetSettings(); applySettings(); setLanguage(app.store.settings.language === 'auto' ? getLanguage() : app.store.settings.language); showSettings('data', onBack); })),
         btn(t('settings.replayIntro'), () => playFilmSafe('intro').then(() => showSettings('data', onBack)))));
   }
-  root.append(h('div.screen', null, flagBar(() => showSettings(tab, onBack)), panel(t('menu.settings'), onBack, tabBar, body)));
+  flagScreen(() => showSettings(tab, onBack));
+  root.append(h('div.screen', null, panel(t('menu.settings'), onBack, tabBar, body)));
 }
 function toggle(label, on, fn, hint) {
   const b = h('button.switch' + (on ? '.on' : ''), { type: 'button', role: 'switch', 'aria-checked': String(on), 'aria-label': label, onClick: () => { sfx('click'); on = !on; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); fn(on); } }, h('i'));
@@ -531,7 +541,8 @@ export function showHelp(section = 'about', onBack = () => showTitle()) {
     content.append(h('h4', null, t('help.variants')), h('dl.variants', null, GAME_RULESETS[section].flatMap((r) => [h('dt', null, t(`rules.${section}.${r}.name`)), h('dd', null, t(`rules.${section}.${r}.desc`))])));
   }
   if (section === 'controls') content.append(keyTable());
-  root.append(h('div.screen', null, flagBar(() => showHelp(section, onBack)), panel(t('menu.help'), onBack, h('div.help', null, nav, content))));
+  flagScreen(() => showHelp(section, onBack));
+  root.append(h('div.screen', null, panel(t('menu.help'), onBack, h('div.help', null, nav, content))));
 }
 function keyTable() {
   const st = app.store.settings;
@@ -562,7 +573,8 @@ export async function showTop10(diff = app.store.settings.difficulty, onBack = (
   backKeys(onBack);
   const tabs = h('div.tabs', null, DIFFICULTIES.map((d) => h('button.tab' + (d === diff ? '.on' : ''), { type: 'button', onClick: () => { sfx('click'); showTop10(d, onBack); } }, t('diff.' + d))));
   const list = h('div.top-list', null, h('p.lead', null, t('ui.loading')));
-  root.append(h('div.screen', null, flagBar(() => showTop10(diff, onBack)), panel(t('menu.top10'), onBack, tabs, list)));
+  flagScreen(() => showTop10(diff, onBack));
+  root.append(h('div.screen', null, panel(t('menu.top10'), onBack, tabs, list)));
   let entries = [];
   let source = 'server';
   if (app.server.scores) {

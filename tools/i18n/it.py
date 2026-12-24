@@ -147,7 +147,7 @@ S.update({
 "cp.err.firstCenter": "La prima parola deve coprire la stella.", "cp.err.invalidWord": "Non è nel dizionario: {words}", "cp.err.empty": "Prima metti qualche tessera.", "cp.err.bag": "Non ci sono abbastanza tessere nel sacchetto.",
 "cp.end": "Partita finita", "cp.history": "Mosse",
 "wd.notWord": "Non è nell'elenco delle parole", "wd.short": "Lettere insufficienti", "wd.hard": "Usa gli indizi trovati: {hint}", "wd.solved": "Risolto in {n}!", "wd.answer": "La parola era {word}",
-"wd.oppSolved": "{name} l'ha risolta in {n}.", "wd.oppFailed": "{name} non l'ha risolta.", "wd.enter": "Invio", "wd.del": "⌫",
+"wd.oppSolved": "{name} l'ha risolta in {n}.", "wd.oppFailed": "{name} non l'ha risolta.", "wd.enter": "Invio", "wd.del": "⌫", "wd.delete": "Cancella", "wd.keyboard": "Tastiera",
 "bg.found": "{word} +{n}", "bg.already": "Già trovata", "bg.tooShort": "Troppo corta", "bg.notWord": "Non è una parola", "bg.yourWords": "Le tue parole", "bg.oppWords": "Le parole di {name}",
 "bg.missed": "Le parole migliori che ti sono sfuggite", "bg.shake": "Agita!", "bg.prompt": "Trascina sui dadi o digita una parola",
 "cd.vowel": "Vocale", "cd.consonant": "Consonante", "cd.go": "Avvia il cronometro", "cd.yourWord": "La tua parola", "cd.submit": "Dichiara", "cd.clear": "Cancella",
