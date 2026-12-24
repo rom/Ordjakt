@@ -33,12 +33,12 @@ export function createKeyboard(host, lang, onKey) {
     de: ['QWERTZUIOPÜ', 'ASDFGHJKLÖÄ', 'YXCVBNM'],
     it: ['QERTUIOP', 'ASDFGHLZ', 'VCBNM'],
   }[lang] || ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
-  const el = h('div.osk', { role: 'group', 'aria-label': 'keyboard' });
+  const el = h('div.osk', { role: 'group', 'aria-label': t('wd.keyboard') });
   rows.forEach((row, i) => {
     const r = h('div.osk-row');
     if (i === rows.length - 1) r.append(h('button.wide', { type: 'button', 'data-k': 'ENTER', onClick: () => onKey('ENTER') }, t('wd.enter')));
     for (const ch of row) r.append(h('button', { type: 'button', 'data-k': ch, onClick: () => onKey(ch) }, ch));
-    if (i === rows.length - 1) r.append(h('button.wide', { type: 'button', 'data-k': 'DEL', 'aria-label': 'Delete', onClick: () => onKey('DEL') }, '⌫'));
+    if (i === rows.length - 1) r.append(h('button.wide', { type: 'button', 'data-k': 'DEL', 'aria-label': t('wd.delete'), onClick: () => onKey('DEL') }, '⌫'));
     el.append(r);
   });
   host.append(el);

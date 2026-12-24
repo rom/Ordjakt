@@ -12,7 +12,9 @@ export function actionFor(code) {
 }
 /** handler(ev, action, letter) -> true if handled. Returns a remover. */
 export function pushKeys(handler) {
-  stack.push(handler);
+  let at = stack.length; // a menu redrawn under an open dialog stays below it
+  if (!handler.modal) while (at > 0 && stack[at - 1].modal) at--;
+  stack.splice(at, 0, handler);
   return () => { const i = stack.lastIndexOf(handler); if (i >= 0) stack.splice(i, 1); };
 }
 

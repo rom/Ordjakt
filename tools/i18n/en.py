@@ -149,7 +149,7 @@ S.update({
 "cp.err.firstCenter": "The first word must cover the star.", "cp.err.invalidWord": "Not in the dictionary: {words}", "cp.err.empty": "Place some tiles first.", "cp.err.bag": "Not enough tiles in the bag.",
 "cp.end": "Game over", "cp.history": "Moves",
 "wd.notWord": "Not in the word list", "wd.short": "Not enough letters", "wd.hard": "Use the hints you found: {hint}", "wd.solved": "Solved in {n}!", "wd.answer": "The word was {word}",
-"wd.oppSolved": "{name} solved it in {n}.", "wd.oppFailed": "{name} didn't solve it.", "wd.enter": "Enter", "wd.del": "⌫",
+"wd.oppSolved": "{name} solved it in {n}.", "wd.oppFailed": "{name} didn't solve it.", "wd.enter": "Enter", "wd.del": "⌫", "wd.delete": "Delete", "wd.keyboard": "Keyboard",
 "bg.found": "{word} +{n}", "bg.already": "Already found", "bg.tooShort": "Too short", "bg.notWord": "Not a word", "bg.yourWords": "Your words", "bg.oppWords": "{name}'s words",
 "bg.missed": "Best words you missed", "bg.shake": "Shake!", "bg.prompt": "Drag across the dice or type a word",
 "cd.vowel": "Vowel", "cd.consonant": "Consonant", "cd.go": "Start the clock", "cd.yourWord": "Your word", "cd.submit": "Declare", "cd.clear": "Clear",

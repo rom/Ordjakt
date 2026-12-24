@@ -3,9 +3,11 @@
 import { app, toast } from './app.js';
 import { $ } from './dom.js';
 import { Store } from './store.js';
-import { loadLanguages, setLanguage, detectLanguage, t, getLanguage } from './i18n.js';
+import { loadLanguages, setLanguage, detectLanguage, t, getLanguage, onLanguage } from './i18n.js';
+import { mountFlags } from './langflags.js';
+import { flagSVG, LANG_NAMES } from './flags.js';
 import { installKeys, pushKeys, setBindings } from './input.js';
-import { showTitle, applySettings, playFilmSafe, showHelp, showCampaign, showQuickPlay, showSettings, showTop10, briefing } from './ui.js';
+import { showTitle, applySettings, playFilmSafe, showHelp, showCampaign, showQuickPlay, showSettings, showTop10, briefing, pickLanguage } from './ui.js';
 import { framed, onLauncherMessage } from './arcade.js';
 
 const bootMsg = (s) => { const el = $('#boot .boot-msg'); if (el) el.textContent = s; };
@@ -22,9 +24,10 @@ async function boot() {
   await loadLanguages();
   const st = app.store.settings;
   const params = new URLSearchParams(location.search);
-  const lang = params.get('lang') || (st.language === 'auto' ? detectLanguage() : st.language);
+  const lang = params.get('lang') || (st.language === 'auto' ? detectLanguage(app.server?.language) : st.language);
   setLanguage(lang);
   document.title = t('app.title');
+  mountFlags({ names: LANG_NAMES, draw: flagSVG, current: getLanguage, onChange: onLanguage, pick: pickLanguage });
   bootMsg(t('ui.loading'));
   bootBar(0.5);
   try {

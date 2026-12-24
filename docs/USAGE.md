@@ -9,8 +9,8 @@ How to play Ordjakt. Building, running and configuring the server is in
 
 Open the server's address in a browser (for example `http://localhost:8080/`).
 The first visit plays the intro film (any key, click or tap skips it).
-Change the language at any time with the **flags** at the top of the title
-screen or under *Settings → General*. The language of the *words* follows
+Change the language at any time with the **flags** in the top right corner of
+every menu or under *Settings → General*. The language of the *words* follows
 the menu language unless you choose another one under *Settings → Game* or
 in quick play – so a Swedish player can practise English Wordle.
 

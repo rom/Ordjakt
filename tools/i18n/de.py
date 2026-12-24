@@ -147,7 +147,7 @@ S.update({
 "cp.err.firstCenter": "Das erste Wort muss den Stern bedecken.", "cp.err.invalidWord": "Nicht im Wörterbuch: {words}", "cp.err.empty": "Lege zuerst einige Steine.", "cp.err.bag": "Nicht genug Steine im Beutel.",
 "cp.end": "Spiel vorbei", "cp.history": "Züge",
 "wd.notWord": "Nicht in der Wortliste", "wd.short": "Nicht genug Buchstaben", "wd.hard": "Verwende die gefundenen Hinweise: {hint}", "wd.solved": "Gelöst in {n}!", "wd.answer": "Das Wort war {word}",
-"wd.oppSolved": "{name} hat es in {n} gelöst.", "wd.oppFailed": "{name} hat es nicht gelöst.", "wd.enter": "Enter", "wd.del": "⌫",
+"wd.oppSolved": "{name} hat es in {n} gelöst.", "wd.oppFailed": "{name} hat es nicht gelöst.", "wd.enter": "Enter", "wd.del": "⌫", "wd.delete": "Löschen", "wd.keyboard": "Tastatur",
 "bg.found": "{word} +{n}", "bg.already": "Schon gefunden", "bg.tooShort": "Zu kurz", "bg.notWord": "Kein Wort", "bg.yourWords": "Deine Wörter", "bg.oppWords": "Wörter von {name}",
 "bg.missed": "Die besten Wörter, die du verpasst hast", "bg.shake": "Schütteln!", "bg.prompt": "Über die Würfel ziehen oder ein Wort tippen",
 "cd.vowel": "Vokal", "cd.consonant": "Konsonant", "cd.go": "Uhr starten", "cd.yourWord": "Dein Wort", "cd.submit": "Ansagen", "cd.clear": "Leeren",

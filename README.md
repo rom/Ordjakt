@@ -21,8 +21,8 @@ works on its own or as a game in the
   Boggle (4×4, quick, 5×5, 6×6), Countdown (9 or 8 letters, Conundrum),
   Hangman (Classic, Hard, Against the clock, Short), Word search (Easy to
   Insane) and Crossword (Mini, Fill-in, Codeword).
-- **Four languages** for the menus *and* the words, chosen with flags on
-  every screen; menu language and word language can differ. Word lists of
+- **Four languages** for the menus *and* the words, chosen with the flags
+  in the top right corner of every menu; menu language and word language can differ. Word lists of
   80 000 – 160 000 words per language with each language's alphabet and
   letter values.
 - **Campaign of 40 levels** in four chapters, with a boss every ten levels

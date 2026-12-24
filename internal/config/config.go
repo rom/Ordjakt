@@ -94,7 +94,7 @@ type Game struct {
 	Scenario string `json:"scenario"`
 	// View is "2d" or "3d".
 	View string `json:"view"`
-	// Language is "auto" (browser), "en", "sv", "de" or "it".
+	// Language is for browsers that prefer none of the game's: "auto" (English), "en", "sv", "de" or "it".
 	Language    string  `json:"language"`
 	MusicVolume float64 `json:"musicVolume"`
 	SfxVolume   float64 `json:"sfxVolume"`
@@ -339,7 +339,7 @@ func Register(fs *flag.FlagSet, cfg *Config) *Flags {
 	str("theme", "default theme: "+strings.Join(Themes, ", "), &cfg.Game.Theme)
 	str("scenario", "default scenario: "+strings.Join(Scenarios, ", "), &cfg.Game.Scenario)
 	str("view", "default view: 2d or 3d", &cfg.Game.View)
-	str("language", "default language: auto, en, sv, de, it", &cfg.Game.Language)
+	str("language", "language for browsers that prefer none of these: auto (= English), en, sv, de, it", &cfg.Game.Language)
 	float("music-volume", "default music volume 0..1", &cfg.Game.MusicVolume)
 	float("sfx-volume", "default sound effect volume 0..1", &cfg.Game.SfxVolume)
 	integer("demo-idle", "seconds on the title screen before the demo starts (0 = never)", &cfg.Game.DemoIdle)
